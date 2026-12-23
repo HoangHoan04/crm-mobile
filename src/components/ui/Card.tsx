@@ -1,7 +1,11 @@
 import { Pressable, View, type ViewProps } from "react-native";
 import { colors, radius, space } from "@/constants/theme";
 
-export function Card({ style, onPress, ...props }: ViewProps & { onPress?: () => void }) {
+export function Card({
+  style,
+  onPress,
+  ...props
+}: ViewProps & { onPress?: () => void }) {
   const base = {
     backgroundColor: colors.card,
     borderRadius: radius.lg,
@@ -11,7 +15,14 @@ export function Card({ style, onPress, ...props }: ViewProps & { onPress?: () =>
   };
   if (onPress)
     return (
-      <Pressable onPress={onPress} style={({ pressed }) => [base, pressed && { opacity: 0.7 }, style as object]}>
+      <Pressable
+        onPress={onPress}
+        style={({ pressed }) => [
+          base,
+          pressed && { opacity: 0.7 },
+          style as object,
+        ]}
+      >
         {props.children}
       </Pressable>
     );

@@ -10,7 +10,8 @@ export const EP = {
   },
   LEAD_SOURCE_OPTIONS: `${A}/lead-sources/select-box`,
   STAGE_OPTIONS: `${A}/sales-stages/select-box`,
-  REASON_OPTIONS: (appliesTo: string) => `${A}/reason-codes/select-box/${appliesTo}`,
+  REASON_OPTIONS: (appliesTo: string) =>
+    `${A}/reason-codes/select-box/${appliesTo}`,
   EMPLOYEE_OPTIONS: `${A}/employees/select-box`,
   CUSTOMER: {
     PAGINATION: `${A}/customers/pagination`,
@@ -62,7 +63,8 @@ export const EP = {
     COMMENTS: (id: string) => `${A}/tickets/${id}/comments`,
   },
   CONSENT: {
-    SUBJECT: (type: string, id: string) => `${A}/consents/subject/${type}/${id}`,
+    SUBJECT: (type: string, id: string) =>
+      `${A}/consents/subject/${type}/${id}`,
     GRANT: `${A}/consents/grant`,
     REVOKE: `${A}/consents/revoke`,
   },
@@ -73,5 +75,32 @@ export const EP = {
     OUTLETS: (id: string) => `${A}/distributor-orders/outlet-options/${id}`,
     DETAIL: (id: string) => `${A}/distributor-orders/${id}`,
     ACTION: (id: string, a: string) => `${A}/distributor-orders/${id}/${a}`,
+  },
+  // CRM-09..13
+  ACTIVITY: {
+    PAGINATION: `${A}/activities/pagination`,
+    ROOT: `${A}/activities`,
+    MINE: `${A}/activities/summary/mine`,
+    COMPLETE: (id: string) => `${A}/activities/${id}/complete`,
+  },
+  ROUTE: {
+    MY_DAY: `${A}/routes/my-day`,
+    CHECK_IN: `${A}/visits/check-in`,
+    CHECK_OUT: (id: string) => `${A}/visits/${id}/check-out`,
+    UPLOAD: `${A}/files/upload`,
+  },
+  INVOICE: {
+    PAGINATION: `${A}/invoices/pagination`,
+    NOTES: `${A}/invoices/notes`,
+    CUSTOMER_NOTES: (id: string) => `${A}/invoices/notes/${id}`,
+  },
+  LOYALTY_BALANCE: (id: string) => `${A}/loyalty/balance/${id}`,
+  RFM_CUSTOMER: (id: string) => `${A}/rfm/customer/${id}`,
+  TARGET_PROGRESS: (period: string, metric: string) =>
+    `${A}/sales-targets/progress?period=${period}&metric=${metric}`,
+  COMMISSION: {
+    PERIOD: (p: string) => `${A}/commissions/period/${p}`,
+    CONFIRM: `${A}/commissions/confirm`,
+    DISPUTE: (p: string) => `${A}/commissions/dispute/${p}`,
   },
 };

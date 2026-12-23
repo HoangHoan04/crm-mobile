@@ -1,7 +1,12 @@
 import { Text, TextInput, View, type TextInputProps } from "react-native";
 import { colors, radius } from "@/constants/theme";
 
-export function Field({ label, error, required, ...props }: TextInputProps & { label: string; error?: string; required?: boolean }) {
+export function Field({
+  label,
+  error,
+  required,
+  ...props
+}: TextInputProps & { label: string; error?: string; required?: boolean }) {
   return (
     <View style={{ gap: 6 }}>
       <Text style={{ fontSize: 13, fontWeight: "600", color: colors.muted }}>
@@ -27,7 +32,9 @@ export function Field({ label, error, required, ...props }: TextInputProps & { l
           props.style,
         ]}
       />
-      {error ? <Text style={{ color: colors.danger, fontSize: 12 }}>{error}</Text> : null}
+      {error ? (
+        <Text style={{ color: colors.danger, fontSize: 12 }}>{error}</Text>
+      ) : null}
     </View>
   );
 }

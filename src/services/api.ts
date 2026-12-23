@@ -10,7 +10,11 @@ import { KEYS, storage } from "./storage";
 export const api = axios.create({
   baseURL: API_URL,
   timeout: REQUEST_TIMEOUT,
-  headers: { "Content-Type": "application/json", "x-lang": "vi", "x-client": "mobile" },
+  headers: {
+    "Content-Type": "application/json",
+    "x-lang": "vi",
+    "x-client": "mobile",
+  },
 });
 
 let onSessionExpired: (() => void) | null = null;
@@ -22,16 +26,22 @@ export const setSessionExpiredHandler = (fn: () => void) => {
 export async function ensureTokenId(): Promise<string> {
   const existing = await storage.get(KEYS.tokenId);
   if (existing) return existing;
-  const res = await axios.get(`${API_URL}${EP.AUTH.TOKEN_ID}`, { timeout: REQUEST_TIMEOUT });
+  const res = await axios.get(`${API_URL}${EP.AUTH.TOKEN_ID}`, {
+    timeout: REQUEST_TIMEOUT,
+  });
   const raw = res.data;
-  const tokenId: string = typeof raw === "string" ? raw : raw?.tokenId ?? raw?.data;
+  const tokenId: string =
+    typeof raw === "string" ? raw : (raw?.tokenId ?? raw?.data);
   if (!tokenId) throw new Error("Không lấy được mã thiết bị từ máy chủ");
   await storage.set(KEYS.tokenId, tokenId);
   return tokenId;
 }
 
 api.interceptors.request.use(async (config) => {
-  const [token, tokenId] = await Promise.all([storage.get(KEYS.accessToken), storage.get(KEYS.tokenId)]);
+  const [token, tokenId] = await Promise.all([
+    storage.get(KEYS.accessToken),
+    storage.get(KEYS.tokenId),
+  ]);
   if (token) config.headers.Authorization = `Bearer ${token}`;
   if (tokenId) config.headers.tokenid = tokenId;
   return config;
@@ -40,13 +50,19 @@ api.interceptors.request.use(async (config) => {
 let refreshing: Promise<boolean> | null = null;
 
 async function refresh(): Promise<boolean> {
-  const [refreshToken, tokenId] = await Promise.all([storage.get(KEYS.refreshToken), storage.get(KEYS.tokenId)]);
+  const [refreshToken, tokenId] = await Promise.all([
+    storage.get(KEYS.refreshToken),
+    storage.get(KEYS.tokenId),
+  ]);
   if (!refreshToken || !tokenId) return false;
   try {
     const res = await axios.post(
       `${API_URL}${EP.AUTH.REFRESH}`,
       { refreshToken },
-      { headers: { tokenid: tokenId, "x-client": "mobile" }, timeout: REQUEST_TIMEOUT },
+      {
+        headers: { tokenid: tokenId, "x-client": "mobile" },
+        timeout: REQUEST_TIMEOUT,
+      },
     );
     await storage.set(KEYS.accessToken, res.data.accessToken);
     await storage.set(KEYS.refreshToken, res.data.refreshToken);
@@ -59,9 +75,17 @@ async function refresh(): Promise<boolean> {
 api.interceptors.response.use(
   (res) => res,
   async (error: AxiosError<any>) => {
-    const original = error.config as (InternalAxiosRequestConfig & { _retried?: boolean }) | undefined;
-    const isAuthCall = original?.url?.includes("/auth/login") || original?.url?.includes("/auth/refresh-token");
-    if (error.response?.status === 401 && original && !original._retried && !isAuthCall) {
+    const original = error.config as
+      (InternalAxiosRequestConfig & { _retried?: boolean }) | undefined;
+    const isAuthCall =
+      original?.url?.includes("/auth/login") ||
+      original?.url?.includes("/auth/refresh-token");
+    if (
+      error.response?.status === 401 &&
+      original &&
+      !original._retried &&
+      !isAuthCall
+    ) {
       original._retried = true;
       refreshing ??= refresh().finally(() => (refreshing = null));
       if (await refreshing) return api(original);
@@ -89,13 +113,17 @@ export function errorMessage(error: unknown): string {
   }
   if (Array.isArray(msg)) return msg.join(", ");
   if (e?.code === "ECONNABORTED") return "Máy chủ phản hồi quá lâu";
-  if (!e?.response) return "Không kết nối được máy chủ. Kiểm tra mạng hoặc EXPO_PUBLIC_API_URL.";
+  if (!e?.response)
+    return "Không kết nối được máy chủ. Kiểm tra mạng hoặc EXPO_PUBLIC_API_URL.";
   return e.message || "Có lỗi xảy ra";
 }
 
 export const http = {
   get: <T>(url: string) => api.get<T>(url).then((r) => r.data),
-  post: <T>(url: string, body?: unknown) => api.post<T>(url, body).then((r) => r.data),
-  put: <T>(url: string, body?: unknown) => api.put<T>(url, body).then((r) => r.data),
-  patch: <T>(url: string, body?: unknown) => api.patch<T>(url, body).then((r) => r.data),
+  post: <T>(url: string, body?: unknown) =>
+    api.post<T>(url, body).then((r) => r.data),
+  put: <T>(url: string, body?: unknown) =>
+    api.put<T>(url, body).then((r) => r.data),
+  patch: <T>(url: string, body?: unknown) =>
+    api.patch<T>(url, body).then((r) => r.data),
 };

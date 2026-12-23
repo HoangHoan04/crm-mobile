@@ -138,6 +138,7 @@ export interface AuthUser {
   isAdmin: boolean;
   employeeId: string | null;
   employeeCode?: string | null;
+  mustChangePassword?: boolean;
 }
 
 export interface ProductOption extends Option {
@@ -163,7 +164,12 @@ export interface QuotationPreview {
   totalDiscountPercent: number;
   belowFloor: boolean;
   requiredApprovalLevel: number;
-  lines: { listPrice: number; netAmount: number; belowFloor: boolean; floorPrice?: number | null }[];
+  lines: {
+    listPrice: number;
+    netAmount: number;
+    belowFloor: boolean;
+    floorPrice?: number | null;
+  }[];
 }
 
 export interface QuotationLine {
@@ -232,7 +238,11 @@ export interface SalesOrder extends Base {
   customer?: Customer;
   ownerEmployee?: EmployeeRef;
   lines?: OrderLine[];
-  credit?: { credit: { creditLimit: string } | null; exposure: number; available: number | null };
+  credit?: {
+    credit: { creditLimit: string } | null;
+    exposure: number;
+    available: number | null;
+  };
 }
 
 export interface SlaInfo {
@@ -303,5 +313,13 @@ export interface DistributorOrder {
   distributor?: { name: string };
   outlet?: { name: string; phone?: string | null };
   employee?: { fullName: string } | null;
-  lines?: { id: string; productId: string; qty: number; unitPrice: number; amount: number; returnedQty: number; product?: { name: string } }[];
+  lines?: {
+    id: string;
+    productId: string;
+    qty: number;
+    unitPrice: number;
+    amount: number;
+    returnedQty: number;
+    product?: { name: string };
+  }[];
 }

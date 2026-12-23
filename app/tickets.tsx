@@ -43,9 +43,16 @@ export default function TicketsScreen() {
           data={rows}
           keyExtractor={(r) => r.id}
           contentContainerStyle={{ padding: 16, gap: 10, paddingBottom: 96 }}
-          refreshControl={<RefreshControl refreshing={q.isRefetching} onRefresh={() => q.refetch()} />}
+          refreshControl={
+            <RefreshControl
+              refreshing={q.isRefetching}
+              onRefresh={() => q.refetch()}
+            />
+          }
           onEndReached={() => q.hasNextPage && q.fetchNextPage()}
-          ListEmptyComponent={<Empty text="Không có phiếu nào" icon="headset-outline" />}
+          ListEmptyComponent={
+            <Empty text="Không có phiếu nào" icon="headset-outline" />
+          }
           renderItem={({ item }) => <TicketCard t={item} />}
         />
       )}

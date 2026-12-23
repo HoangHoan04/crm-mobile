@@ -6,7 +6,11 @@ const kinds: Record<Kind, { bg: string; fg: string; border: string }> = {
   primary: { bg: colors.primary, fg: "#fff", border: colors.primary },
   success: { bg: colors.success, fg: "#fff", border: colors.success },
   outline: { bg: "#fff", fg: colors.text, border: colors.border },
-  danger: { bg: colors.dangerSoft, fg: colors.danger, border: colors.dangerSoft },
+  danger: {
+    bg: colors.dangerSoft,
+    fg: colors.danger,
+    border: colors.dangerSoft,
+  },
   ghost: { bg: "transparent", fg: colors.primary, border: "transparent" },
 };
 
@@ -49,7 +53,11 @@ export function Button({
       })}
     >
       {loading && <ActivityIndicator color={k.fg} size="small" />}
-      <Text style={{ color: k.fg, fontWeight: "600", fontSize: small ? 13 : 15 }}>{title}</Text>
+      <Text
+        style={{ color: k.fg, fontWeight: "600", fontSize: small ? 13 : 15 }}
+      >
+        {title}
+      </Text>
     </Pressable>
   );
 }

@@ -14,13 +14,27 @@ const tones: Record<Tone, [string, string]> = {
 export function Badge({ text, tone = "muted" }: { text: string; tone?: Tone }) {
   const [bg, fg] = tones[tone];
   return (
-    <View style={{ backgroundColor: bg, borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2, alignSelf: "flex-start" }}>
+    <View
+      style={{
+        backgroundColor: bg,
+        borderRadius: 999,
+        paddingHorizontal: 8,
+        paddingVertical: 2,
+        alignSelf: "flex-start",
+      }}
+    >
       <Text style={{ color: fg, fontSize: 12, fontWeight: "600" }}>{text}</Text>
     </View>
   );
 }
 
-export function EnumBadge({ items, code }: { items: Record<string, EnumItem>; code?: string | null }) {
+export function EnumBadge({
+  items,
+  code,
+}: {
+  items: Record<string, EnumItem>;
+  code?: string | null;
+}) {
   if (!code) return null;
   const it = items[code];
   return <Badge text={it?.name ?? code} tone={it?.tone ?? "muted"} />;

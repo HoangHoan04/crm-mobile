@@ -1,4 +1,5 @@
-export type Tone = "info" | "success" | "warning" | "danger" | "muted" | "violet";
+export type Tone =
+  "info" | "success" | "warning" | "danger" | "muted" | "violet";
 export interface EnumItem {
   code: string;
   name: string;
@@ -6,7 +7,9 @@ export interface EnumItem {
 }
 
 const e = (items: [string, string, Tone][]): Record<string, EnumItem> =>
-  Object.fromEntries(items.map(([code, name, tone]) => [code, { code, name, tone }]));
+  Object.fromEntries(
+    items.map(([code, name, tone]) => [code, { code, name, tone }]),
+  );
 
 export const LEAD_STATUS = e([
   ["new", "Mới", "info"],
@@ -128,3 +131,33 @@ export const MSG_CHANNELS: [string, string][] = [
   ["email", "Email"],
   ["zalo", "Zalo"],
 ];
+
+// ---------- CRM-09..13 ----------
+export const ACTIVITY_TYPE = e([
+  ["call", "Gọi điện", "info"],
+  ["meeting", "Gặp mặt", "violet"],
+  ["task", "Việc cần làm", "muted"],
+  ["email", "Email", "muted"],
+  ["visit", "Ghé thăm", "success"],
+]);
+export const INVOICE_STATUS = e([
+  ["requested", "Chờ ghi số", "warning"],
+  ["issued", "Chưa thu", "info"],
+  ["partially_paid", "Thu một phần", "violet"],
+  ["paid", "Đã thu đủ", "success"],
+  ["cancelled", "Đã hủy", "danger"],
+]);
+export const PHOTO_CATEGORY = e([
+  ["shelf", "Kệ hàng", "info"],
+  ["display", "Trưng bày", "success"],
+  ["competitor", "Đối thủ", "warning"],
+  ["receipt", "Chứng từ", "muted"],
+  ["other", "Khác", "muted"],
+]);
+export const RFM_SEGMENT = e([
+  ["best", "Khách tốt nhất", "success"],
+  ["new", "Khách mới", "info"],
+  ["regular", "Khách thường", "muted"],
+  ["at_risk", "Có nguy cơ rời", "warning"],
+  ["dormant", "Ngủ đông", "danger"],
+]);

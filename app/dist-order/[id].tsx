@@ -1,6 +1,14 @@
 import { Stack, useLocalSearchParams } from "expo-router";
 import { RefreshControl, ScrollView, View } from "react-native";
-import { Button, Card, EnumBadge, InfoRow, Loading, SectionTitle, Text } from "@/components/ui";
+import {
+  Button,
+  Card,
+  EnumBadge,
+  InfoRow,
+  Loading,
+  SectionTitle,
+  Text,
+} from "@/components/ui";
 import { DIST_ORDER_STATUS } from "@/constants/enums";
 import { colors } from "@/constants/theme";
 import { useDistOrder, useDistOrderAction } from "@/hooks/channel";
@@ -14,7 +22,12 @@ export default function DistOrderScreen() {
   return (
     <>
       <Stack.Screen options={{ title: o.code }} />
-      <ScrollView contentContainerStyle={{ padding: 16, gap: 12 }} refreshControl={<RefreshControl refreshing={isRefetching} onRefresh={refetch} />}>
+      <ScrollView
+        contentContainerStyle={{ padding: 16, gap: 12 }}
+        refreshControl={
+          <RefreshControl refreshing={isRefetching} onRefresh={refetch} />
+        }
+      >
         <Card style={{ gap: 6 }}>
           <Text variant="h2">{o.outlet?.name}</Text>
           <EnumBadge items={DIST_ORDER_STATUS} code={o.status} />
@@ -26,20 +39,41 @@ export default function DistOrderScreen() {
         </Card>
         {o.outOfTerritory && (
           <Card style={{ backgroundColor: colors.warningSoft }}>
-            <Text style={{ fontWeight: "700", color: colors.warning }}>Ngoài địa bàn</Text>
-            <Text>Điểm bán này không thuộc nhà phân phối đã chọn. Quản lý kênh sẽ kiểm tra.</Text>
+            <Text style={{ fontWeight: "700", color: colors.warning }}>
+              Ngoài địa bàn
+            </Text>
+            <Text>
+              Điểm bán này không thuộc nhà phân phối đã chọn. Quản lý kênh sẽ
+              kiểm tra.
+            </Text>
           </Card>
         )}
         {o.overStock && (
           <Card style={{ backgroundColor: colors.dangerSoft }}>
-            <Text style={{ fontWeight: "700", color: colors.danger }}>Vượt tồn nhà phân phối</Text>
+            <Text style={{ fontWeight: "700", color: colors.danger }}>
+              Vượt tồn nhà phân phối
+            </Text>
             <Text>Nhà phân phối có thể không đủ hàng để giao.</Text>
           </Card>
         )}
         {o.status === "draft" && (
           <View style={{ flexDirection: "row", gap: 10 }}>
-            <Button flex title="Xác nhận đơn" onPress={() => void act.run({ id: o.id, action: "confirm" }).catch(() => {})} loading={act.isPending} />
-            <Button flex kind="outline" title="Hủy" onPress={() => void act.run({ id: o.id, action: "cancel" }).catch(() => {})} />
+            <Button
+              flex
+              title="Xác nhận đơn"
+              onPress={() =>
+                void act.run({ id: o.id, action: "confirm" }).catch(() => {})
+              }
+              loading={act.isPending}
+            />
+            <Button
+              flex
+              kind="outline"
+              title="Hủy"
+              onPress={() =>
+                void act.run({ id: o.id, action: "cancel" }).catch(() => {})
+              }
+            />
           </View>
         )}
         <SectionTitle>Hàng</SectionTitle>
@@ -48,8 +82,11 @@ export default function DistOrderScreen() {
             <View key={l.id}>
               <Text style={{ fontWeight: "600" }}>{l.product?.name}</Text>
               <Text variant="small">
-                {Number(l.qty).toLocaleString("vi-VN")} × {money(l.unitPrice)} = {money(l.amount)}
-                {Number(l.returnedQty) ? ` · điểm bán trả ${Number(l.returnedQty)}` : ""}
+                {Number(l.qty).toLocaleString("vi-VN")} × {money(l.unitPrice)} ={" "}
+                {money(l.amount)}
+                {Number(l.returnedQty)
+                  ? ` · điểm bán trả ${Number(l.returnedQty)}`
+                  : ""}
               </Text>
             </View>
           ))}

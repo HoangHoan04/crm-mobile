@@ -11,6 +11,10 @@ const styles: Record<Variant, object> = {
   label: { fontSize: 13, fontWeight: "600", color: colors.muted },
 };
 
-export function Text({ variant = "body", style, ...props }: TextProps & { variant?: Variant }) {
+export function Text({
+  variant = "body",
+  style,
+  ...props
+}: TextProps & { variant?: Variant }) {
   return <RNText {...props} style={[styles[variant], style]} />;
 }

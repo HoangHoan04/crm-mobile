@@ -10,18 +10,26 @@ interface AuthState {
   bootstrap: () => Promise<void>;
   login: (username: string, password: string) => Promise<void>;
   logout: () => Promise<void>;
+  markPasswordChanged: () => Promise<void>;
 }
 
 const clear = async () => {
-  await Promise.all([storage.remove(KEYS.accessToken), storage.remove(KEYS.refreshToken), storage.remove(KEYS.user)]);
+  await Promise.all([
+    storage.remove(KEYS.accessToken),
+    storage.remove(KEYS.refreshToken),
+    storage.remove(KEYS.user),
+  ]);
 };
 
-export const useAuth = create<AuthState>((set) => ({
+export const useAuth = create<AuthState>((set, get) => ({
   ready: false,
   user: null,
 
   bootstrap: async () => {
-    const [token, rawUser] = await Promise.all([storage.get(KEYS.accessToken), storage.get(KEYS.user)]);
+    const [token, rawUser] = await Promise.all([
+      storage.get(KEYS.accessToken),
+      storage.get(KEYS.user),
+    ]);
     let user: AuthUser | null = null;
     try {
       user = token && rawUser ? (JSON.parse(rawUser) as AuthUser) : null;
@@ -37,6 +45,14 @@ export const useAuth = create<AuthState>((set) => ({
     const { accessToken, refreshToken, user } = res.data;
     await storage.set(KEYS.accessToken, accessToken);
     await storage.set(KEYS.refreshToken, refreshToken);
+    await storage.set(KEYS.user, JSON.stringify(user));
+    set({ user });
+  },
+
+  markPasswordChanged: async () => {
+    const u = get().user;
+    if (!u) return;
+    const user = { ...u, mustChangePassword: false };
     await storage.set(KEYS.user, JSON.stringify(user));
     set({ user });
   },

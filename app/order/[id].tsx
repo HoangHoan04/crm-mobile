@@ -1,6 +1,14 @@
 import { Stack, useLocalSearchParams } from "expo-router";
 import { RefreshControl, ScrollView, View } from "react-native";
-import { Button, Card, EnumBadge, InfoRow, Loading, SectionTitle, Text } from "@/components/ui";
+import {
+  Button,
+  Card,
+  EnumBadge,
+  InfoRow,
+  Loading,
+  SectionTitle,
+  Text,
+} from "@/components/ui";
 import { DELIVERY_STATUS, ORDER_STATUS } from "@/constants/enums";
 import { colors } from "@/constants/theme";
 import { useOrder, useOrderAction } from "@/hooks/sales";
@@ -16,7 +24,12 @@ export default function OrderScreen() {
   return (
     <>
       <Stack.Screen options={{ title: o.code }} />
-      <ScrollView contentContainerStyle={{ padding: 16, gap: 12 }} refreshControl={<RefreshControl refreshing={isRefetching} onRefresh={refetch} />}>
+      <ScrollView
+        contentContainerStyle={{ padding: 16, gap: 12 }}
+        refreshControl={
+          <RefreshControl refreshing={isRefetching} onRefresh={refetch} />
+        }
+      >
         <Card style={{ gap: 6 }}>
           <Text variant="h2">{o.customer?.name}</Text>
           <View style={{ flexDirection: "row", gap: 8 }}>
@@ -31,12 +44,22 @@ export default function OrderScreen() {
 
         {o.status === "on_hold" && (
           <Card style={{ backgroundColor: colors.warningSoft }}>
-            <Text style={{ fontWeight: "700", color: colors.warning }}>Đơn đang tạm giữ</Text>
+            <Text style={{ fontWeight: "700", color: colors.warning }}>
+              Đơn đang tạm giữ
+            </Text>
             <Text>{o.holdNote} Liên hệ kế toán công nợ để mở.</Text>
           </Card>
         )}
 
-        {o.status === "draft" && <Button title="Xác nhận đơn" onPress={() => void act.run({ id: o.id, action: "confirm" }).catch(() => {})} loading={act.isPending} />}
+        {o.status === "draft" && (
+          <Button
+            title="Xác nhận đơn"
+            onPress={() =>
+              void act.run({ id: o.id, action: "confirm" }).catch(() => {})
+            }
+            loading={act.isPending}
+          />
+        )}
 
         {c?.credit && (
           <Card>
@@ -52,7 +75,9 @@ export default function OrderScreen() {
             <View key={l.id}>
               <Text style={{ fontWeight: "600" }}>{l.description}</Text>
               <Text variant="small">
-                Đặt {Number(l.qty).toLocaleString("vi-VN")} · đã giao {Number(l.deliveredQty).toLocaleString("vi-VN")} {l.uomCode} · {money(l.netAmount)}
+                Đặt {Number(l.qty).toLocaleString("vi-VN")} · đã giao{" "}
+                {Number(l.deliveredQty).toLocaleString("vi-VN")} {l.uomCode} ·{" "}
+                {money(l.netAmount)}
               </Text>
             </View>
           ))}

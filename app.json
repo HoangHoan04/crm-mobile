@@ -27,7 +27,21 @@
       "expo-router",
       "expo-status-bar",
       "expo-secure-store",
-      "expo-image"
+      "expo-image",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "CRM dùng vị trí khi bạn check-in tại điểm bán, chỉ trong giờ làm việc."
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "cameraPermission": "CRM dùng máy ảnh để chụp kệ hàng, trưng bày tại điểm bán.",
+          "photosPermission": "CRM cần chọn ảnh để đính kèm vào lượt viếng thăm.",
+          "microphonePermission": false
+        }
+      ]
     ],
     "scheme": "crmmobile",
     "experiments": {

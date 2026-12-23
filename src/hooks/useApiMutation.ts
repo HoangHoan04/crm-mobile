@@ -1,4 +1,8 @@
-import { useMutation, useQueryClient, type QueryKey } from "@tanstack/react-query";
+import {
+  useMutation,
+  useQueryClient,
+  type QueryKey,
+} from "@tanstack/react-query";
 import Toast from "react-native-toast-message";
 import type { Msg } from "@/types/crm";
 
@@ -11,11 +15,18 @@ export function useApiMutation<TVars, TRes extends Msg = Msg>(
   const m = useMutation({
     mutationFn: fn,
     onSuccess: (res) => {
-      (opts.invalidate ?? []).forEach((queryKey) => qc.invalidateQueries({ queryKey }));
+      (opts.invalidate ?? []).forEach((queryKey) =>
+        qc.invalidateQueries({ queryKey }),
+      );
       Toast.show({ type: "success", text1: res?.message || "Thành công" });
       opts.onSuccess?.(res);
     },
-    onError: (e: Error) => Toast.show({ type: "error", text1: "Không thực hiện được", text2: e.message }),
+    onError: (e: Error) =>
+      Toast.show({
+        type: "error",
+        text1: "Không thực hiện được",
+        text2: e.message,
+      }),
   });
   return { run: m.mutateAsync, isPending: m.isPending };
 }

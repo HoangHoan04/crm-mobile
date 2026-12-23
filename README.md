@@ -32,7 +32,11 @@ Trên điện thoại thật không dùng `localhost`: điện thoại và máy 
 | Đồng ý nhận quảng cáo (trong trang khách hàng) | Trạng thái theo kênh SMS, gọi, email, Zalo; ghi đồng ý có nguồn, nội dung đã đọc cho khách và bằng chứng; rút đồng ý dừng gửi ngay |
 | Đơn điểm bán (tab Báo giá & đơn) | Nhân viên đi tuyến lấy đơn cho nhà phân phối giao: chọn nhà phân phối, điểm bán của họ, hàng và giá; xác nhận hoặc hủy; báo ngoài địa bàn và vượt tồn |
 | Phiếu yêu cầu (từ màn Hôm nay hoặc trang khách hàng) | Của tôi / chưa giao / quá hạn / đang mở; tiếp nhận phiếu mới; chi tiết có thời hạn phản hồi và giải quyết theo giờ làm việc, trả lời khách, ghi chú nội bộ, ghi lời khách, nhận phiếu, chờ khách (SLA tạm dừng), giải quyết, đánh giá, đóng, mở lại |
-| Tài khoản (biểu tượng góc phải màn Hôm nay) | Thông tin đăng nhập, đăng xuất |
+| Việc cần làm (từ màn Hôm nay) | Hôm nay / quá hạn / sắp tới / đã xong; hoàn thành phải ghi kết quả; cơ hội còn mở phải hẹn việc kế tiếp |
+| Tuyến hôm nay (từ màn Hôm nay) | Điểm cần ghé theo tuyến, check-in lấy vị trí (xa hơn bán kính bị đánh dấu bất thường, không chặn), check-out có ghi nhận, tồn kho, đối thủ, ảnh chụp; mất mạng thì lưu trên máy và tự gửi khi có mạng, giữ giờ trên máy; gọi, chỉ đường, lấy đơn điểm bán |
+| Công nợ & điểm (trong trang khách hàng) | Hóa đơn còn nợ, quá hạn, điểm tích lũy, nhóm RFM; ghi lời khách hẹn trả. Phiếu thu do kế toán ghi |
+| Chỉ tiêu & hoa hồng (từ Tài khoản) | Tiến độ chỉ tiêu theo doanh số chốt / doanh thu / tiền thu; hoa hồng tạm tính của tôi theo từng khoản thu; xác nhận hoặc khiếu nại khi kỳ đã khóa |
+| Tài khoản (biểu tượng góc phải màn Hôm nay) | Thông tin đăng nhập, đổi mật khẩu, đăng xuất. Tài khoản mới dùng mật khẩu tạm phải đổi mật khẩu trước khi vào app |
 
 Vai trò không có quyền bán hàng (như chăm sóc khách hàng) sẽ không thấy các khối số liệu bán hàng ở màn Hôm nay.
 
