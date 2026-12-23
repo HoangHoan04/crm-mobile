@@ -1,0 +1,97 @@
+import Ionicons from "@expo/vector-icons/Ionicons";
+import { router } from "expo-router";
+import { RefreshControl, ScrollView, View } from "react-native";
+import { Badge, Card, Empty, SectionTitle, Text } from "@/components/ui";
+import { colors } from "@/constants/theme";
+import { useLeadCount } from "@/hooks/leads";
+import { useForecast, useOpportunities } from "@/hooks/opportunities";
+import { useAuth } from "@/store/auth";
+import { addDays, dmy, money, shortMoney, ymd } from "@/utils/format";
+
+/** Màn hình đầu ngày của nhân viên kinh doanh: việc cần gọi, cơ hội sắp chốt, số dự báo của mình. */
+export default function TodayScreen() {
+  const user = useAuth((s) => s.user);
+  const me = user?.employeeId ?? undefined;
+  const overdue = useLeadCount({ ownerEmployeeId: me, overdueFirstContact: true });
+  const fresh = useLeadCount({ ownerEmployeeId: me, status: "new" });
+  const closing = useOpportunities({ ownerEmployeeId: me, status: "open", closeFrom: ymd(new Date()), closeTo: ymd(addDays(14)) }, 10);
+  const now = new Date();
+  const monthEnd = new Date(now.getFullYear(), now.getMonth() + 1, 0);
+  const forecast = useForecast(ymd(new Date(now.getFullYear(), now.getMonth(), 1)), ymd(monthEnd), me);
+
+  const refreshing = overdue.isFetching || closing.isFetching;
+  const refetch = () => {
+    void overdue.refetch();
+    void fresh.refetch();
+    void closing.refetch();
+    void forecast.refetch();
+  };
+
+  const t = forecast.data?.total;
+  return (
+    <ScrollView contentContainerStyle={{ padding: 16, gap: 12 }} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refetch} />}>
+      <Text variant="title">Chào {user?.fullName ?? ""}</Text>
+      {!me && (
+        <Card style={{ backgroundColor: colors.warningSoft }}>
+          <Text>Tài khoản này chưa gắn nhân viên nên đang xem số liệu của cả công ty.</Text>
+        </Card>
+      )}
+      <View style={{ flexDirection: "row", gap: 12 }}>
+        <Card style={{ flex: 1 }} onPress={() => router.push({ pathname: "/leads", params: { overdue: "1" } })}>
+          <Ionicons name="alarm-outline" size={22} color={colors.danger} />
+          <Text variant="title" style={{ color: (overdue.data?.total ?? 0) > 0 ? colors.danger : colors.text }}>{overdue.data?.total ?? "–"}</Text>
+          <Text variant="muted">Quá hạn liên hệ</Text>
+        </Card>
+        <Card style={{ flex: 1 }} onPress={() => router.push({ pathname: "/leads", params: { status: "new" } })}>
+          <Ionicons name="sparkles-outline" size={22} color={colors.info} />
+          <Text variant="title">{fresh.data?.total ?? "–"}</Text>
+          <Text variant="muted">Tiềm năng mới</Text>
+        </Card>
+      </View>
+
+      <Card>
+        <Text variant="label">Tháng này</Text>
+        <View style={{ flexDirection: "row", justifyContent: "space-between", marginTop: 8 }}>
+          {[
+            ["Đã thắng", t?.won, colors.success],
+            ["Cam kết", t?.commit, colors.info],
+            ["Gia quyền", t?.weighted, colors.text],
+          ].map(([l, v, c]) => (
+            <View key={l as string}>
+              <Text variant="small">{l as string}</Text>
+              <Text style={{ fontSize: 18, fontWeight: "700", color: c as string }}>{shortMoney(v as number)}</Text>
+            </View>
+          ))}
+        </View>
+      </Card>
+
+      <SectionTitle>Sắp chốt trong 14 ngày</SectionTitle>
+      {closing.data?.data.length ? (
+        closing.data.data.map((o) => (
+          <Card key={o.id} onPress={() => router.push(`/opportunity/${o.id}`)} style={{ gap: 4 }}>
+            <Text style={{ fontWeight: "700" }}>{o.name}</Text>
+            <Text variant="muted">{o.customer?.name}</Text>
+            <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
+              <Badge text={o.salesStage?.name ?? ""} tone="info" />
+              <Text style={{ fontWeight: "600" }}>{money(o.amount)} · {dmy(o.expectedCloseDate)}</Text>
+            </View>
+          </Card>
+        ))
+      ) : (
+        <Empty text="Không có cơ hội nào sắp chốt" icon="calendar-outline" />
+      )}
+
+      {overdue.data?.data.length ? (
+        <>
+          <SectionTitle>Cần gọi ngay</SectionTitle>
+          {overdue.data.data.map((l) => (
+            <Card key={l.id} onPress={() => router.push(`/lead/${l.id}`)}>
+              <Text style={{ fontWeight: "700" }}>{l.fullName}</Text>
+              <Text variant="muted">{l.companyName ?? "Cá nhân"} · {l.phone ?? "chưa có số"}</Text>
+            </Card>
+          ))}
+        </>
+      ) : null}
+    </ScrollView>
+  );
+}

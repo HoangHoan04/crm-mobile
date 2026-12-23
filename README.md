@@ -1,0 +1,58 @@
+# crm-mobile
+
+Ứng dụng CRM cho nhân viên kinh doanh đi thị trường. Dùng bộ thư viện của `picksport-mobile`:
+Expo SDK 57 · Expo Router · React Native 0.86 · TanStack Query · Zustand · React Hook Form + Zod · expo-secure-store.
+
+Gọi cùng API với crm-admin (`/api/admin/...`), gửi thêm header `x-client: mobile` để phiên đăng nhập trên
+điện thoại được quản lý riêng với phiên trên web.
+
+## Chạy trên máy
+
+```bash
+cp .env.example .env     # EXPO_PUBLIC_API_URL = IP LAN của máy chạy crm-api, ví dụ http://192.168.1.10:4041
+npm install
+npx expo start           # quét QR bằng Expo Go, hoặc nhấn a / i / w
+```
+
+Trên điện thoại thật không dùng `localhost`: điện thoại và máy chạy API phải cùng mạng và dùng IP LAN.
+
+## Màn hình (CRM-04)
+
+| Tab / màn hình | Việc làm được |
+|---|---|
+| Hôm nay | Số tiềm năng quá hạn liên hệ, tiềm năng mới, số thắng/cam kết/gia quyền tháng này, cơ hội sắp chốt 14 ngày, danh sách cần gọi ngay |
+| Tiềm năng | Danh sách của tôi, lọc theo trạng thái hoặc quá hạn, tìm kiếm, thêm mới (cảnh báo trùng điện thoại/email) |
+| Chi tiết tiềm năng | Gọi điện, Đã liên hệ, Đủ điều kiện, Nuôi dưỡng (chọn số ngày), Loại (chọn lý do), Chuyển đổi thành khách hàng + cơ hội |
+| Cơ hội | Đang mở / thắng / thua, lọc theo giai đoạn, tổng và gia quyền |
+| Chi tiết cơ hội | Chuyển giai đoạn, đổi ngày chốt (bắt buộc lý do), chốt thắng, chốt thua (bắt buộc lý do), lịch sử giai đoạn |
+| Khách hàng | Của tôi / tất cả, chi tiết, gọi hoặc email người liên hệ, thêm người liên hệ, cơ hội của khách |
+| Tài khoản | Thông tin đăng nhập, đăng xuất |
+
+Nếu tài khoản chưa gắn nhân viên (ví dụ tài khoản quản trị), các danh sách "của tôi" hiển thị dữ liệu cả công ty.
+
+## Cấu trúc
+
+```
+app/                         # Expo Router: mỗi file là một màn hình
+├── _layout.tsx              # QueryClient, Toast, Stack.Protected theo trạng thái đăng nhập
+├── login.tsx
+├── (tabs)/                  # Hôm nay, Tiềm năng, Cơ hội, Khách hàng, Tài khoản
+├── lead/new.tsx, lead/[id].tsx
+├── opportunity/[id].tsx
+└── customer/[id].tsx
+src/
+├── services/api.ts          # axios: Bearer + tokenid, tự refresh khi 401, báo lỗi tiếng Việt
+├── services/storage.ts      # SecureStore trên máy, localStorage khi chạy web
+├── store/auth.ts            # zustand: đăng nhập, đăng xuất, khôi phục phiên
+├── hooks/                   # truy vấn và thao tác theo nghiệp vụ
+├── components/ui/           # Button, Card, Field, Select, Sheet, Badge…
+├── constants/               # màu, trạng thái, bước chuyển trạng thái tiềm năng
+└── types/crm.ts
+```
+
+## Kiểm tra
+
+```bash
+npm run typecheck
+npx expo export --platform android   # kiểm tra bundle build được
+```

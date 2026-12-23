@@ -1,0 +1,50 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { Stack } from "expo-router";
+import { StatusBar } from "expo-status-bar";
+import { useEffect } from "react";
+import { SafeAreaProvider } from "react-native-safe-area-context";
+import Toast from "react-native-toast-message";
+import { Loading } from "@/components/ui";
+import { colors } from "@/constants/theme";
+import { useAuth } from "@/store/auth";
+
+const queryClient = new QueryClient({
+  defaultOptions: { queries: { retry: 1, staleTime: 30_000 } },
+});
+
+export default function RootLayout() {
+  const { ready, user, bootstrap } = useAuth();
+
+  useEffect(() => {
+    void bootstrap();
+  }, [bootstrap]);
+
+  if (!ready) return <Loading />;
+
+  return (
+    <SafeAreaProvider>
+      <QueryClientProvider client={queryClient}>
+        <StatusBar style="dark" />
+        <Stack
+          screenOptions={{
+            headerTintColor: colors.primary,
+            headerTitleStyle: { color: colors.text },
+            contentStyle: { backgroundColor: colors.bg },
+          }}
+        >
+          <Stack.Protected guard={!user}>
+            <Stack.Screen name="login" options={{ headerShown: false }} />
+          </Stack.Protected>
+          <Stack.Protected guard={!!user}>
+            <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+            <Stack.Screen name="lead/new" options={{ title: "Thêm tiềm năng", presentation: "modal" }} />
+            <Stack.Screen name="lead/[id]" options={{ title: "Tiềm năng" }} />
+            <Stack.Screen name="opportunity/[id]" options={{ title: "Cơ hội" }} />
+            <Stack.Screen name="customer/[id]" options={{ title: "Khách hàng" }} />
+          </Stack.Protected>
+        </Stack>
+        <Toast />
+      </QueryClientProvider>
+    </SafeAreaProvider>
+  );
+}
