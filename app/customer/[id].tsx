@@ -8,6 +8,7 @@ import { useAddContact, useCustomer } from "@/hooks/customers";
 import { useOpportunities } from "@/hooks/opportunities";
 import { useTicketList } from "@/hooks/tickets";
 import { TicketCard } from "@/components/TicketCard";
+import { ConsentSection } from "@/components/ConsentSection";
 import { dmy, money } from "@/utils/format";
 
 export default function CustomerDetailScreen() {
@@ -67,6 +68,8 @@ export default function CustomerDetailScreen() {
             <Text variant="small">{o.salesStage?.name} · {money(o.amount)} · chốt {dmy(o.expectedCloseDate)}</Text>
           </Card>
         ))}
+
+        <ConsentSection subjectType="customer" subjectId={c.id} />
 
         <SectionTitle
           right={

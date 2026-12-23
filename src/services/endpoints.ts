@@ -61,4 +61,17 @@ export const EP = {
     ACTION: (id: string, action: string) => `${A}/tickets/${id}/${action}`,
     COMMENTS: (id: string) => `${A}/tickets/${id}/comments`,
   },
+  CONSENT: {
+    SUBJECT: (type: string, id: string) => `${A}/consents/subject/${type}/${id}`,
+    GRANT: `${A}/consents/grant`,
+    REVOKE: `${A}/consents/revoke`,
+  },
+  DIST_ORDER: {
+    ROOT: `${A}/distributor-orders`,
+    PAGINATION: `${A}/distributor-orders/pagination`,
+    DISTRIBUTORS: `${A}/distributor-orders/distributor-options`,
+    OUTLETS: (id: string) => `${A}/distributor-orders/outlet-options/${id}`,
+    DETAIL: (id: string) => `${A}/distributor-orders/${id}`,
+    ACTION: (id: string, a: string) => `${A}/distributor-orders/${id}/${a}`,
+  },
 };

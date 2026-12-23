@@ -114,3 +114,17 @@ export const SLA_STATE = e([
   ["met", "Đạt", "success"],
   ["missed", "Trễ", "danger"],
 ]);
+
+export const DIST_ORDER_STATUS = e([
+  ["draft", "Nháp", "muted"],
+  ["confirmed", "Đã xác nhận", "info"],
+  ["delivered", "Đã giao", "success"],
+  ["cancelled", "Đã hủy", "danger"],
+]);
+
+export const MSG_CHANNELS: [string, string][] = [
+  ["sms", "Tin nhắn SMS"],
+  ["call", "Gọi điện"],
+  ["email", "Email"],
+  ["zalo", "Zalo"],
+];

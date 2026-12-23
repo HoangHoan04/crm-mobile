@@ -48,6 +48,8 @@ export default function RootLayout() {
             <Stack.Screen name="tickets" options={{ title: "Phiếu yêu cầu" }} />
             <Stack.Screen name="ticket/new" options={{ title: "Tiếp nhận yêu cầu", presentation: "modal" }} />
             <Stack.Screen name="ticket/[id]" options={{ title: "Phiếu yêu cầu" }} />
+            <Stack.Screen name="dist-order/new" options={{ title: "Lấy đơn điểm bán", presentation: "modal" }} />
+            <Stack.Screen name="dist-order/[id]" options={{ title: "Đơn điểm bán" }} />
           </Stack.Protected>
         </Stack>
         <Toast />

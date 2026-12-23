@@ -280,3 +280,28 @@ export interface TicketSummary {
   waiting: number;
   breached: number;
 }
+
+export interface Consent {
+  id: string;
+  channel: string;
+  purpose: string;
+  status: "granted" | "revoked";
+  grantedAt?: string | null;
+  revokedAt?: string | null;
+  source: string;
+}
+
+export interface DistributorOrder {
+  id: string;
+  code: string;
+  orderDate: string;
+  status: string;
+  totalAmount: number;
+  outOfTerritory: boolean;
+  overStock: boolean;
+  note?: string | null;
+  distributor?: { name: string };
+  outlet?: { name: string; phone?: string | null };
+  employee?: { fullName: string } | null;
+  lines?: { id: string; productId: string; qty: number; unitPrice: number; amount: number; returnedQty: number; product?: { name: string } }[];
+}

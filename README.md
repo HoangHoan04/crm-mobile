@@ -29,6 +29,8 @@ Trên điện thoại thật không dùng `localhost`: điện thoại và máy 
 | Báo giá | Tạo nhanh từ cơ hội (giá lấy theo bảng giá, thấy ngay tổng tiền và ai phải duyệt), gửi duyệt, duyệt/trả lại, đã gửi khách, khách chấp nhận/từ chối, lập đơn |
 | Đơn hàng | Xem hàng đã giao, hạn mức nợ của khách, xác nhận đơn nháp, báo đơn bị tạm giữ |
 | Khách hàng | Của tôi / tất cả, chi tiết, gọi hoặc email người liên hệ, thêm người liên hệ, cơ hội và phiếu chăm sóc của khách |
+| Đồng ý nhận quảng cáo (trong trang khách hàng) | Trạng thái theo kênh SMS, gọi, email, Zalo; ghi đồng ý có nguồn, nội dung đã đọc cho khách và bằng chứng; rút đồng ý dừng gửi ngay |
+| Đơn điểm bán (tab Báo giá & đơn) | Nhân viên đi tuyến lấy đơn cho nhà phân phối giao: chọn nhà phân phối, điểm bán của họ, hàng và giá; xác nhận hoặc hủy; báo ngoài địa bàn và vượt tồn |
 | Phiếu yêu cầu (từ màn Hôm nay hoặc trang khách hàng) | Của tôi / chưa giao / quá hạn / đang mở; tiếp nhận phiếu mới; chi tiết có thời hạn phản hồi và giải quyết theo giờ làm việc, trả lời khách, ghi chú nội bộ, ghi lời khách, nhận phiếu, chờ khách (SLA tạm dừng), giải quyết, đánh giá, đóng, mở lại |
 | Tài khoản (biểu tượng góc phải màn Hôm nay) | Thông tin đăng nhập, đăng xuất |
 
