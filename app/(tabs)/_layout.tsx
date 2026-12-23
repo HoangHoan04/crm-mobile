@@ -1,7 +1,7 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
-import { Tabs } from "expo-router";
+import { router, Tabs } from "expo-router";
 import type { ComponentProps } from "react";
-import type { ColorValue } from "react-native";
+import { Pressable, type ColorValue } from "react-native";
 import { colors } from "@/constants/theme";
 
 type IconName = ComponentProps<typeof Ionicons>["name"];
@@ -18,11 +18,22 @@ export default function TabsLayout() {
         sceneStyle: { backgroundColor: colors.bg },
       }}
     >
-      <Tabs.Screen name="index" options={{ title: "Hôm nay", tabBarIcon: icon("today-outline") }} />
+      <Tabs.Screen
+        name="index"
+        options={{
+          title: "Hôm nay",
+          tabBarIcon: icon("today-outline"),
+          headerRight: () => (
+            <Pressable accessibilityLabel="Tài khoản" onPress={() => router.push("/account")} style={{ paddingHorizontal: 16 }}>
+              <Ionicons name="person-circle-outline" size={26} color={colors.primary} />
+            </Pressable>
+          ),
+        }}
+      />
       <Tabs.Screen name="leads" options={{ title: "Tiềm năng", tabBarIcon: icon("person-add-outline") }} />
       <Tabs.Screen name="opportunities" options={{ title: "Cơ hội", tabBarIcon: icon("trending-up-outline") }} />
+      <Tabs.Screen name="sales" options={{ title: "Báo giá & đơn", tabBarIcon: icon("document-text-outline") }} />
       <Tabs.Screen name="customers" options={{ title: "Khách hàng", tabBarIcon: icon("business-outline") }} />
-      <Tabs.Screen name="account" options={{ title: "Tài khoản", tabBarIcon: icon("person-circle-outline") }} />
     </Tabs>
   );
 }

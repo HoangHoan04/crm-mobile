@@ -30,7 +30,9 @@ export function Loading() {
 }
 
 export function Chips<T extends string>({ items, value, onChange }: { items: { label: string; value: T | "" }[]; value: T | ""; onChange: (v: T | "") => void }) {
+  // Bọc View để thanh cuộn ngang không giãn theo chiều dọc khi nằm trong cột flex.
   return (
+    <View style={{ flexGrow: 0 }}>
     <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingHorizontal: 16, paddingVertical: 8 }}>
       {items.map((it) => {
         const active = it.value === value;
@@ -45,6 +47,7 @@ export function Chips<T extends string>({ items, value, onChange }: { items: { l
         );
       })}
     </ScrollView>
+    </View>
   );
 }
 

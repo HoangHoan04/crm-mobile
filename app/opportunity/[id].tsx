@@ -6,6 +6,8 @@ import { OPPORTUNITY_STATUS } from "@/constants/enums";
 import { colors } from "@/constants/theme";
 import { useReasons, useStages } from "@/hooks/options";
 import { useOpportunity, useOpportunityActions } from "@/hooks/opportunities";
+import { useQuotationList } from "@/hooks/sales";
+import { QUOTATION_STATUS } from "@/constants/enums";
 import { dmy, dmyhm, money, percent } from "@/utils/format";
 
 type SheetKey = "stage" | "closeDate" | "won" | "lost" | null;
@@ -17,6 +19,7 @@ export default function OpportunityDetailScreen() {
   const reasons = useReasons("opportunity_lost");
   const a = useOpportunityActions();
   const [sheet, setSheet] = useState<SheetKey>(null);
+  const quotes = useQuotationList({ opportunityId: id });
   const [stageId, setStageId] = useState<string>();
   const [note, setNote] = useState("");
   const [newDate, setNewDate] = useState("");
@@ -78,6 +81,19 @@ export default function OpportunityDetailScreen() {
             </View>
           </>
         )}
+
+        <SectionTitle right={open ? <Text style={{ color: colors.primary, fontWeight: "600" }} onPress={() => router.push({ pathname: "/quotation/new", params: { opportunityId: o.id } })}>+ Báo giá</Text> : undefined}>
+          Báo giá
+        </SectionTitle>
+        {(quotes.data?.pages.flatMap((p) => p.data) ?? []).map((qt) => (
+          <Card key={qt.id} onPress={() => router.push(`/quotation/${qt.id}`)} style={{ gap: 4 }}>
+            <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
+              <Text style={{ fontWeight: "700" }}>{qt.code}{qt.revision > 1 ? ` (lần ${qt.revision})` : ""}</Text>
+              <EnumBadge items={QUOTATION_STATUS} code={qt.status} />
+            </View>
+            <Text variant="small">{money(qt.grandTotal)} · hiệu lực đến {dmy(qt.validUntil)}</Text>
+          </Card>
+        ))}
 
         <SectionTitle>Lịch sử giai đoạn</SectionTitle>
         <Card style={{ gap: 10 }}>

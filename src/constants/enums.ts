@@ -46,3 +46,30 @@ export const LEAD_TRANSITIONS: Record<string, string[]> = {
   disqualified: ["contacted"],
   converted: [],
 };
+
+export const QUOTATION_STATUS = e([
+  ["draft", "Nháp", "muted"],
+  ["pending", "Chờ duyệt", "warning"],
+  ["approved", "Đã duyệt", "info"],
+  ["sent", "Đã gửi khách", "info"],
+  ["accepted", "Khách chấp nhận", "success"],
+  ["rejected", "Khách từ chối", "danger"],
+  ["expired", "Hết hạn", "danger"],
+  ["superseded", "Đã có bản mới", "muted"],
+]);
+
+export const ORDER_STATUS = e([
+  ["draft", "Nháp", "muted"],
+  ["confirmed", "Đã xác nhận", "info"],
+  ["in_progress", "Đang giao", "info"],
+  ["completed", "Hoàn thành", "success"],
+  ["on_hold", "Tạm giữ", "warning"],
+  ["closed", "Đã đóng", "muted"],
+  ["cancelled", "Đã hủy", "danger"],
+]);
+
+export const DELIVERY_STATUS = e([
+  ["none", "Chưa giao", "muted"],
+  ["partial", "Giao một phần", "warning"],
+  ["full", "Đã giao đủ", "success"],
+]);

@@ -139,3 +139,98 @@ export interface AuthUser {
   employeeId: string | null;
   employeeCode?: string | null;
 }
+
+export interface ProductOption extends Option {
+  code: string;
+  name: string;
+  uomCode: string;
+}
+
+export interface DocLineInput {
+  productId: string;
+  qty: number;
+  lineDiscountPercent?: number;
+  listPrice?: number;
+}
+
+export interface QuotationPreview {
+  grossAmount: number;
+  lineDiscountAmount: number;
+  orderDiscountAmount: number;
+  netAmount: number;
+  taxAmount: number;
+  grandTotal: number;
+  totalDiscountPercent: number;
+  belowFloor: boolean;
+  requiredApprovalLevel: number;
+  lines: { listPrice: number; netAmount: number; belowFloor: boolean; floorPrice?: number | null }[];
+}
+
+export interface QuotationLine {
+  id: string;
+  lineNo: number;
+  description: string;
+  uomCode: string;
+  qty: string | number;
+  listPrice: string | number;
+  lineDiscountPercent: string | number;
+  netAmount: string | number;
+}
+
+export interface ApprovalLog {
+  id: string;
+  action: string;
+  actorName?: string;
+  actedAt: string;
+  comment?: string;
+}
+
+export interface Quotation extends Base {
+  code: string;
+  revision: number;
+  opportunityId?: string;
+  customerId: string;
+  quoteDate: string;
+  validUntil: string;
+  status: string;
+  grossAmount: string | number;
+  netAmount: string | number;
+  taxAmount: string | number;
+  grandTotal: string | number;
+  totalDiscountPercent: string | number;
+  requiredApprovalLevel: number;
+  requiredApprover?: string | null;
+  belowFloor: boolean;
+  marginPercent?: number | null;
+  customer?: Customer;
+  ownerEmployee?: EmployeeRef;
+  lines?: QuotationLine[];
+  approvals?: ApprovalLog[];
+}
+
+export interface OrderLine {
+  id: string;
+  description: string;
+  uomCode: string;
+  qty: string | number;
+  deliveredQty: string | number;
+  unitPrice: string | number;
+  netAmount: string | number;
+}
+
+export interface SalesOrder extends Base {
+  code: string;
+  customerId: string;
+  quotationId?: string;
+  orderDate: string;
+  expectedDeliveryDate?: string;
+  status: string;
+  holdNote?: string;
+  deliveryStatus: string;
+  grandTotal: string | number;
+  depositAmount: string | number;
+  customer?: Customer;
+  ownerEmployee?: EmployeeRef;
+  lines?: OrderLine[];
+  credit?: { credit: { creditLimit: string } | null; exposure: number; available: number | null };
+}

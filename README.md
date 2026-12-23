@@ -16,7 +16,7 @@ npx expo start           # quét QR bằng Expo Go, hoặc nhấn a / i / w
 
 Trên điện thoại thật không dùng `localhost`: điện thoại và máy chạy API phải cùng mạng và dùng IP LAN.
 
-## Màn hình (CRM-04)
+## Màn hình
 
 | Tab / màn hình | Việc làm được |
 |---|---|
@@ -25,8 +25,11 @@ Trên điện thoại thật không dùng `localhost`: điện thoại và máy 
 | Chi tiết tiềm năng | Gọi điện, Đã liên hệ, Đủ điều kiện, Nuôi dưỡng (chọn số ngày), Loại (chọn lý do), Chuyển đổi thành khách hàng + cơ hội |
 | Cơ hội | Đang mở / thắng / thua, lọc theo giai đoạn, tổng và gia quyền |
 | Chi tiết cơ hội | Chuyển giai đoạn, đổi ngày chốt (bắt buộc lý do), chốt thắng, chốt thua (bắt buộc lý do), lịch sử giai đoạn |
+| Báo giá & đơn | Báo giá của tôi, báo giá chờ tôi duyệt (cho trưởng nhóm/giám đốc), đơn hàng; lọc theo trạng thái |
+| Báo giá | Tạo nhanh từ cơ hội (giá lấy theo bảng giá, thấy ngay tổng tiền và ai phải duyệt), gửi duyệt, duyệt/trả lại, đã gửi khách, khách chấp nhận/từ chối, lập đơn |
+| Đơn hàng | Xem hàng đã giao, hạn mức nợ của khách, xác nhận đơn nháp, báo đơn bị tạm giữ |
 | Khách hàng | Của tôi / tất cả, chi tiết, gọi hoặc email người liên hệ, thêm người liên hệ, cơ hội của khách |
-| Tài khoản | Thông tin đăng nhập, đăng xuất |
+| Tài khoản (biểu tượng góc phải màn Hôm nay) | Thông tin đăng nhập, đăng xuất |
 
 Nếu tài khoản chưa gắn nhân viên (ví dụ tài khoản quản trị), các danh sách "của tôi" hiển thị dữ liệu cả công ty.
 
@@ -36,10 +39,13 @@ Nếu tài khoản chưa gắn nhân viên (ví dụ tài khoản quản trị),
 app/                         # Expo Router: mỗi file là một màn hình
 ├── _layout.tsx              # QueryClient, Toast, Stack.Protected theo trạng thái đăng nhập
 ├── login.tsx
-├── (tabs)/                  # Hôm nay, Tiềm năng, Cơ hội, Khách hàng, Tài khoản
+├── (tabs)/                  # Hôm nay, Tiềm năng, Cơ hội, Báo giá & đơn, Khách hàng
 ├── lead/new.tsx, lead/[id].tsx
 ├── opportunity/[id].tsx
-└── customer/[id].tsx
+├── quotation/new.tsx, quotation/[id].tsx
+├── order/[id].tsx
+├── customer/[id].tsx
+└── account.tsx
 src/
 ├── services/api.ts          # axios: Bearer + tokenid, tự refresh khi 401, báo lỗi tiếng Việt
 ├── services/storage.ts      # SecureStore trên máy, localStorage khi chạy web

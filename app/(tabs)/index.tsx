@@ -5,6 +5,7 @@ import { Badge, Card, Empty, SectionTitle, Text } from "@/components/ui";
 import { colors } from "@/constants/theme";
 import { useLeadCount } from "@/hooks/leads";
 import { useForecast, useOpportunities } from "@/hooks/opportunities";
+import { useAwaitingApprovalCount } from "@/hooks/sales";
 import { useAuth } from "@/store/auth";
 import { addDays, dmy, money, shortMoney, ymd } from "@/utils/format";
 
@@ -17,6 +18,7 @@ export default function TodayScreen() {
   const closing = useOpportunities({ ownerEmployeeId: me, status: "open", closeFrom: ymd(new Date()), closeTo: ymd(addDays(14)) }, 10);
   const now = new Date();
   const monthEnd = new Date(now.getFullYear(), now.getMonth() + 1, 0);
+  const awaiting = useAwaitingApprovalCount();
   const forecast = useForecast(ymd(new Date(now.getFullYear(), now.getMonth(), 1)), ymd(monthEnd), me);
 
   const refreshing = overdue.isFetching || closing.isFetching;
@@ -25,6 +27,7 @@ export default function TodayScreen() {
     void fresh.refetch();
     void closing.refetch();
     void forecast.refetch();
+    void awaiting.refetch();
   };
 
   const t = forecast.data?.total;
@@ -48,6 +51,14 @@ export default function TodayScreen() {
           <Text variant="muted">Tiềm năng mới</Text>
         </Card>
       </View>
+
+      {(awaiting.data?.total ?? 0) > 0 && (
+        <Card onPress={() => router.push("/sales")} style={{ backgroundColor: colors.warningSoft, flexDirection: "row", alignItems: "center", gap: 10 }}>
+          <Ionicons name="shield-checkmark-outline" size={22} color={colors.warning} />
+          <Text style={{ flex: 1, fontWeight: "600" }}>{awaiting.data?.total} báo giá chờ bạn duyệt</Text>
+          <Ionicons name="chevron-forward" size={18} color={colors.warning} />
+        </Card>
+      )}
 
       <Card>
         <Text variant="label">Tháng này</Text>

@@ -39,4 +39,18 @@ export const EP = {
     WON: (id: string) => `${A}/opportunities/${id}/won`,
     LOST: (id: string) => `${A}/opportunities/${id}/lost`,
   },
+  PRODUCT_OPTIONS: `${A}/products/select-box`,
+  PAYMENT_TERM_OPTIONS: `${A}/payment-terms/select-box`,
+  QUOTATION: {
+    ROOT: `${A}/quotations`,
+    PAGINATION: `${A}/quotations/pagination`,
+    PREVIEW: `${A}/quotations/preview`,
+    DETAIL: (id: string) => `${A}/quotations/${id}`,
+    ACTION: (id: string, action: string) => `${A}/quotations/${id}/${action}`,
+  },
+  ORDER: {
+    PAGINATION: `${A}/sales-orders/pagination`,
+    DETAIL: (id: string) => `${A}/sales-orders/${id}`,
+    ACTION: (id: string, action: string) => `${A}/sales-orders/${id}/${action}`,
+  },
 };

@@ -41,6 +41,10 @@ export default function RootLayout() {
             <Stack.Screen name="lead/[id]" options={{ title: "Tiềm năng" }} />
             <Stack.Screen name="opportunity/[id]" options={{ title: "Cơ hội" }} />
             <Stack.Screen name="customer/[id]" options={{ title: "Khách hàng" }} />
+            <Stack.Screen name="quotation/new" options={{ title: "Tạo báo giá", presentation: "modal" }} />
+            <Stack.Screen name="quotation/[id]" options={{ title: "Báo giá" }} />
+            <Stack.Screen name="order/[id]" options={{ title: "Đơn hàng" }} />
+            <Stack.Screen name="account" options={{ title: "Tài khoản" }} />
           </Stack.Protected>
         </Stack>
         <Toast />
