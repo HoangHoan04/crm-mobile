@@ -6,6 +6,9 @@ Expo SDK 57 · Expo Router · React Native 0.86 · TanStack Query · Zustand · 
 Gọi cùng API với crm-admin (`/api/admin/...`), gửi thêm header `x-client: mobile` để phiên đăng nhập trên
 điện thoại được quản lý riêng với phiên trên web.
 
+
+> Việc cần làm tay trước khi chạy thật (dùng chung cả 3 repo): xem `VIEC_CAN_LAM_TAY.md` trong repo crm-api.
+
 ## Chạy trên máy
 
 ```bash
