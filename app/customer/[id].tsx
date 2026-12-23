@@ -6,12 +6,15 @@ import { CUSTOMER_TYPE, OPPORTUNITY_STATUS } from "@/constants/enums";
 import { colors } from "@/constants/theme";
 import { useAddContact, useCustomer } from "@/hooks/customers";
 import { useOpportunities } from "@/hooks/opportunities";
+import { useTicketList } from "@/hooks/tickets";
+import { TicketCard } from "@/components/TicketCard";
 import { dmy, money } from "@/utils/format";
 
 export default function CustomerDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { data: c, isLoading, refetch, isRefetching } = useCustomer(id);
   const opps = useOpportunities({ customerId: id }, 50);
+  const tickets = useTicketList({ customerId: id });
   const add = useAddContact(id);
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState({ fullName: "", jobTitle: "", phone: "", email: "" });
@@ -22,7 +25,7 @@ export default function CustomerDetailScreen() {
   return (
     <>
       <Stack.Screen options={{ title: c.code }} />
-      <ScrollView contentContainerStyle={{ padding: 16, gap: 12 }} refreshControl={<RefreshControl refreshing={isRefetching} onRefresh={() => { void refetch(); void opps.refetch(); }} />}>
+      <ScrollView contentContainerStyle={{ padding: 16, gap: 12 }} refreshControl={<RefreshControl refreshing={isRefetching} onRefresh={() => { void refetch(); void opps.refetch(); void tickets.refetch(); }} />}>
         <Card style={{ gap: 6 }}>
           <Text variant="title">{c.name}</Text>
           <EnumBadge items={CUSTOMER_TYPE} code={c.customerType} />
@@ -63,6 +66,19 @@ export default function CustomerDetailScreen() {
             </View>
             <Text variant="small">{o.salesStage?.name} · {money(o.amount)} · chốt {dmy(o.expectedCloseDate)}</Text>
           </Card>
+        ))}
+
+        <SectionTitle
+          right={
+            <Text style={{ color: colors.primary, fontWeight: "600" }} onPress={() => router.push({ pathname: "/ticket/new", params: { customerId: c.id, customerName: c.name } })}>
+              + Phiếu
+            </Text>
+          }
+        >
+          Chăm sóc ({tickets.data?.pages[0]?.total ?? 0})
+        </SectionTitle>
+        {(tickets.data?.pages[0]?.data ?? []).slice(0, 10).map((t) => (
+          <TicketCard key={t.id} t={t} />
         ))}
       </ScrollView>
 

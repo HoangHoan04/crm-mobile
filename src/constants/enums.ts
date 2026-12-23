@@ -73,3 +73,44 @@ export const DELIVERY_STATUS = e([
   ["partial", "Giao một phần", "warning"],
   ["full", "Đã giao đủ", "success"],
 ]);
+
+export const TICKET_STATUS = e([
+  ["new", "Mới", "info"],
+  ["in_progress", "Đang xử lý", "info"],
+  ["waiting_customer", "Chờ khách", "warning"],
+  ["resolved", "Đã giải quyết", "success"],
+  ["closed", "Đã đóng", "muted"],
+]);
+
+export const TICKET_PRIORITY = e([
+  ["urgent", "Khẩn", "danger"],
+  ["high", "Cao", "warning"],
+  ["normal", "Thường", "info"],
+  ["low", "Thấp", "muted"],
+]);
+
+export const TICKET_TYPE = e([
+  ["question", "Hỏi đáp", "info"],
+  ["technical", "Kỹ thuật", "warning"],
+  ["complaint", "Khiếu nại", "danger"],
+  ["warranty", "Bảo hành", "violet"],
+  ["return", "Đổi trả", "warning"],
+  ["data_request", "Dữ liệu cá nhân", "muted"],
+]);
+
+export const TICKET_CHANNEL = e([
+  ["phone", "Điện thoại", "muted"],
+  ["email", "Email", "muted"],
+  ["chat", "Chat", "muted"],
+  ["portal", "Cổng khách hàng", "muted"],
+  ["visit", "Tại quầy", "muted"],
+]);
+
+export const SLA_STATE = e([
+  ["ok", "Trong hạn", "success"],
+  ["warning", "Sắp quá hạn", "warning"],
+  ["breached", "Quá hạn", "danger"],
+  ["paused", "Tạm dừng", "muted"],
+  ["met", "Đạt", "success"],
+  ["missed", "Trễ", "danger"],
+]);

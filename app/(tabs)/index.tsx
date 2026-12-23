@@ -6,6 +6,7 @@ import { colors } from "@/constants/theme";
 import { useLeadCount } from "@/hooks/leads";
 import { useForecast, useOpportunities } from "@/hooks/opportunities";
 import { useAwaitingApprovalCount } from "@/hooks/sales";
+import { useMyTicketSummary } from "@/hooks/tickets";
 import { useAuth } from "@/store/auth";
 import { addDays, dmy, money, shortMoney, ymd } from "@/utils/format";
 
@@ -19,6 +20,7 @@ export default function TodayScreen() {
   const now = new Date();
   const monthEnd = new Date(now.getFullYear(), now.getMonth() + 1, 0);
   const awaiting = useAwaitingApprovalCount();
+  const tickets = useMyTicketSummary();
   const forecast = useForecast(ymd(new Date(now.getFullYear(), now.getMonth(), 1)), ymd(monthEnd), me);
 
   const refreshing = overdue.isFetching || closing.isFetching;
@@ -28,9 +30,12 @@ export default function TodayScreen() {
     void closing.refetch();
     void forecast.refetch();
     void awaiting.refetch();
+    void tickets.refetch();
   };
 
   const t = forecast.data?.total;
+  // Vai trò không có quyền bán hàng (VD chăm sóc khách hàng): ẩn các khối bán hàng.
+  const sales = !overdue.isError;
   return (
     <ScrollView contentContainerStyle={{ padding: 16, gap: 12 }} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refetch} />}>
       <Text variant="title">Chào {user?.fullName ?? ""}</Text>
@@ -39,6 +44,7 @@ export default function TodayScreen() {
           <Text>Tài khoản này chưa gắn nhân viên nên đang xem số liệu của cả công ty.</Text>
         </Card>
       )}
+      {sales && (
       <View style={{ flexDirection: "row", gap: 12 }}>
         <Card style={{ flex: 1 }} onPress={() => router.push({ pathname: "/leads", params: { overdue: "1" } })}>
           <Ionicons name="alarm-outline" size={22} color={colors.danger} />
@@ -51,6 +57,7 @@ export default function TodayScreen() {
           <Text variant="muted">Tiềm năng mới</Text>
         </Card>
       </View>
+      )}
 
       {(awaiting.data?.total ?? 0) > 0 && (
         <Card onPress={() => router.push("/sales")} style={{ backgroundColor: colors.warningSoft, flexDirection: "row", alignItems: "center", gap: 10 }}>
@@ -60,6 +67,22 @@ export default function TodayScreen() {
         </Card>
       )}
 
+      {tickets.data && (
+        <Card
+          onPress={() => router.push({ pathname: "/tickets", params: { mode: me ? "mine" : "open" } })}
+          style={{ backgroundColor: tickets.data?.breached ? colors.dangerSoft : colors.infoSoft, flexDirection: "row", alignItems: "center", gap: 10 }}
+        >
+          <Ionicons name="headset-outline" size={22} color={tickets.data?.breached ? colors.danger : colors.info} />
+          <Text style={{ flex: 1, fontWeight: "600" }}>
+            {tickets.data.open ? `${tickets.data.open} phiếu yêu cầu của tôi đang mở` : "Phiếu yêu cầu"}
+            {tickets.data.breached ? ` · ${tickets.data.breached} quá hạn` : ""}
+          </Text>
+          <Ionicons name="chevron-forward" size={18} color={colors.muted} />
+        </Card>
+      )}
+
+      {sales && (
+      <>
       <Card>
         <Text variant="label">Tháng này</Text>
         <View style={{ flexDirection: "row", justifyContent: "space-between", marginTop: 8 }}>
@@ -90,6 +113,8 @@ export default function TodayScreen() {
         ))
       ) : (
         <Empty text="Không có cơ hội nào sắp chốt" icon="calendar-outline" />
+      )}
+      </>
       )}
 
       {overdue.data?.data.length ? (

@@ -53,4 +53,12 @@ export const EP = {
     DETAIL: (id: string) => `${A}/sales-orders/${id}`,
     ACTION: (id: string, action: string) => `${A}/sales-orders/${id}/${action}`,
   },
+  TICKET: {
+    ROOT: `${A}/tickets`,
+    PAGINATION: `${A}/tickets/pagination`,
+    MY_SUMMARY: `${A}/tickets/summary/mine`,
+    DETAIL: (id: string) => `${A}/tickets/${id}`,
+    ACTION: (id: string, action: string) => `${A}/tickets/${id}/${action}`,
+    COMMENTS: (id: string) => `${A}/tickets/${id}/comments`,
+  },
 };

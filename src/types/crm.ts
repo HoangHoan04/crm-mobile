@@ -234,3 +234,49 @@ export interface SalesOrder extends Base {
   lines?: OrderLine[];
   credit?: { credit: { creditLimit: string } | null; exposure: number; available: number | null };
 }
+
+export interface SlaInfo {
+  state: "ok" | "warning" | "breached" | "paused" | "met" | "missed";
+  usedPercent: number;
+  remainingMinutes: number;
+}
+
+export interface TicketComment {
+  id: string;
+  kind: "reply" | "internal" | "auto" | "customer" | "system";
+  body: string;
+  createdDate: string;
+  authorName?: string | null;
+}
+
+export interface Ticket {
+  id: string;
+  code: string;
+  subject: string;
+  description?: string | null;
+  ticketType: string;
+  channel: string;
+  priority: string;
+  status: string;
+  waitingFor?: string | null;
+  customerId: string;
+  customer?: { id: string; code: string; name: string; phone?: string | null };
+  contact?: { fullName: string; phone?: string | null } | null;
+  assignee?: { id: string; fullName: string } | null;
+  assigneeEmployeeId?: string | null;
+  firstResponseDueAt: string;
+  resolutionDueAt: string;
+  firstRespondedAt?: string | null;
+  resolvedAt?: string | null;
+  resolution?: string | null;
+  createdDate: string;
+  sla?: { firstResponse: SlaInfo; resolution: SlaInfo };
+  comments?: TicketComment[];
+}
+
+export interface TicketSummary {
+  open: number;
+  unassigned: number;
+  waiting: number;
+  breached: number;
+}

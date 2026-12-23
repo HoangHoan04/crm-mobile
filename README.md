@@ -28,8 +28,11 @@ Trên điện thoại thật không dùng `localhost`: điện thoại và máy 
 | Báo giá & đơn | Báo giá của tôi, báo giá chờ tôi duyệt (cho trưởng nhóm/giám đốc), đơn hàng; lọc theo trạng thái |
 | Báo giá | Tạo nhanh từ cơ hội (giá lấy theo bảng giá, thấy ngay tổng tiền và ai phải duyệt), gửi duyệt, duyệt/trả lại, đã gửi khách, khách chấp nhận/từ chối, lập đơn |
 | Đơn hàng | Xem hàng đã giao, hạn mức nợ của khách, xác nhận đơn nháp, báo đơn bị tạm giữ |
-| Khách hàng | Của tôi / tất cả, chi tiết, gọi hoặc email người liên hệ, thêm người liên hệ, cơ hội của khách |
+| Khách hàng | Của tôi / tất cả, chi tiết, gọi hoặc email người liên hệ, thêm người liên hệ, cơ hội và phiếu chăm sóc của khách |
+| Phiếu yêu cầu (từ màn Hôm nay hoặc trang khách hàng) | Của tôi / chưa giao / quá hạn / đang mở; tiếp nhận phiếu mới; chi tiết có thời hạn phản hồi và giải quyết theo giờ làm việc, trả lời khách, ghi chú nội bộ, ghi lời khách, nhận phiếu, chờ khách (SLA tạm dừng), giải quyết, đánh giá, đóng, mở lại |
 | Tài khoản (biểu tượng góc phải màn Hôm nay) | Thông tin đăng nhập, đăng xuất |
+
+Vai trò không có quyền bán hàng (như chăm sóc khách hàng) sẽ không thấy các khối số liệu bán hàng ở màn Hôm nay.
 
 Nếu tài khoản chưa gắn nhân viên (ví dụ tài khoản quản trị), các danh sách "của tôi" hiển thị dữ liệu cả công ty.
 
