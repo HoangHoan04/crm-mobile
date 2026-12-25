@@ -41,6 +41,13 @@
           "photosPermission": "CRM cần chọn ảnh để đính kèm vào lượt viếng thăm.",
           "microphonePermission": false
         }
+      ],
+      [
+        "expo-notifications",
+        {
+          "color": "#4F46E5",
+          "defaultChannel": "default"
+        }
       ]
     ],
     "scheme": "crmmobile",

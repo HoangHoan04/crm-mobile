@@ -1,12 +1,17 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Platform } from "react-native";
-import { api, http } from "./api";
+import { api, http, isNetworkError } from "./api";
 import { EP } from "./endpoints";
+import { currentUserId } from "./offlineCache";
+import type { Msg } from "@/types/crm";
+
+export { isNetworkError };
 
 /**
- * Hàng đợi check-in/check-out khi mất mạng (QT-42).
- * Mỗi check-in mang clientRef do máy sinh; gửi lại nhiều lần máy chủ không tạo trùng.
+ * Hàng đợi check-in/check-out và đơn điểm bán khi mất mạng (QT-42).
+ * Mỗi việc mang clientRef do máy sinh; gửi lại nhiều lần máy chủ không tạo trùng.
  * Check-out đi sau check-in cùng clientRef, ảnh chụp lúc mất mạng được tải lên khi có mạng.
+ * Việc máy chủ từ chối được giữ lại kèm lý do để người dùng tự quyết định, không tự mất.
  */
 export interface LocalPhoto {
   category: string;
@@ -15,22 +20,34 @@ export interface LocalPhoto {
   mimeType?: string;
   url?: string;
 }
-export type Job =
-  | {
-      kind: "check-in";
-      ref: string;
-      body: Record<string, unknown>;
-      label: string;
-      at: string;
-    }
-  | {
-      kind: "check-out";
-      ref: string;
-      visitId?: string;
-      body: Record<string, unknown> & { photos?: LocalPhoto[] };
-      label: string;
-      at: string;
-    };
+export interface DistOrderBody {
+  distributorId: string;
+  outletId: string;
+  orderDate: string;
+  clientRef: string;
+  note?: string;
+  lines: { productId: string; qty: number; unitPrice: number }[];
+}
+
+interface JobBase {
+  ref: string;
+  label: string;
+  at: string;
+  /** Người tạo; chỉ gửi khi chính người đó đang đăng nhập. */
+  userId?: string;
+  /** Lý do máy chủ từ chối; có giá trị thì không tự gửi lại. */
+  error?: string;
+}
+export type Job = JobBase &
+  (
+    | { kind: "check-in"; body: Record<string, unknown> }
+    | {
+        kind: "check-out";
+        visitId?: string;
+        body: Record<string, unknown> & { photos?: LocalPhoto[] };
+      }
+    | { kind: "dist-order"; body: DistOrderBody }
+  );
 
 const KEY = "crm.offlineQueue";
 const MAP = "crm.offlineVisitMap";
@@ -49,13 +66,33 @@ async function read<T>(k: string, def: T): Promise<T> {
 const write = (k: string, v: unknown) =>
   AsyncStorage.setItem(k, JSON.stringify(v));
 
+const same = (a: Job, b: Job) => a.kind === b.kind && a.ref === b.ref;
+
+/** Mọi lần sửa hàng đợi đi lần lượt, để việc mới thêm không bị lần gửi đang chạy ghi đè. */
+let chain: Promise<unknown> = Promise.resolve();
+const edit = (fn: (jobs: Job[]) => Job[]) => {
+  const next = chain.then(async () =>
+    write(KEY, fn(await read<Job[]>(KEY, []))),
+  );
+  chain = next.catch(() => {});
+  return next;
+};
+
 export const queue = {
-  list: () => read<Job[]>(KEY, []),
-  async add(job: Job) {
-    const jobs = await read<Job[]>(KEY, []);
-    jobs.push(job);
-    await write(KEY, jobs);
+  /** Việc của người đang đăng nhập. */
+  async list(): Promise<Job[]> {
+    const me = await currentUserId();
+    return (await read<Job[]>(KEY, [])).filter(
+      (j) => !j.userId || j.userId === me,
+    );
   },
+  async add(job: Job) {
+    const userId = await currentUserId();
+    await edit((jobs) => [...jobs, { ...job, userId }]);
+  },
+  remove: (job: Job) => edit((jobs) => jobs.filter((j) => !same(j, job))),
+  reject: (job: Job, error?: string) =>
+    edit((jobs) => jobs.map((j) => (same(j, job) ? { ...j, error } : j))),
   /** Mã lượt ghé đã có trên máy chủ cho một clientRef (sau khi check-in đã gửi được). */
   async visitIdOf(ref: string) {
     const m = await read<Record<string, string>>(MAP, {});
@@ -66,15 +103,6 @@ export const queue = {
     m[ref] = id;
     await write(MAP, m);
   },
-};
-
-export const isNetworkError = (e: unknown) => {
-  const m = (e as Error)?.message ?? "";
-  return (
-    m.startsWith("Không kết nối được máy chủ") ||
-    m.includes("quá lâu") ||
-    m === "Network Error"
-  );
 };
 
 /** Tải một ảnh lên máy chủ, trả về đường dẫn. */
@@ -106,9 +134,18 @@ export async function sendCheckIn(body: Record<string, unknown>) {
   return r;
 }
 
-export async function sendCheckOut(visitId: string, body: Job["body"]) {
+export const sendDistOrder = (body: DistOrderBody) =>
+  http.post<Msg<{ id: string; outOfTerritory: boolean }>>(
+    EP.DIST_ORDER.ROOT,
+    body,
+  );
+
+export async function sendCheckOut(
+  visitId: string,
+  body: Record<string, unknown> & { photos?: LocalPhoto[] },
+) {
   const photos: { category: string; url: string }[] = [];
-  for (const p of (body.photos as LocalPhoto[] | undefined) ?? [])
+  for (const p of body.photos ?? [])
     photos.push({ category: p.category, url: p.url ?? (await uploadPhoto(p)) });
   return http.put<{ message: string }>(EP.ROUTE.CHECK_OUT(visitId), {
     ...body,
@@ -116,40 +153,39 @@ export async function sendCheckOut(visitId: string, body: Job["body"]) {
   });
 }
 
-/** Gửi lần lượt; gặp mất mạng thì dừng, lỗi nghiệp vụ thì bỏ việc đó và báo lại. */
-export async function flushQueue(): Promise<{
+export interface FlushResult {
   sent: number;
   failed: string[];
   left: number;
-}> {
-  const jobs = await queue.list();
+}
+
+let flushing: Promise<FlushResult> | null = null;
+
+/** Gửi lần lượt; gặp mất mạng thì dừng, máy chủ từ chối thì giữ lại kèm lý do. Gọi chồng nhau dùng chung một lần gửi. */
+export const flushQueue = () =>
+  (flushing ??= doFlush().finally(() => (flushing = null)));
+
+async function doFlush(): Promise<FlushResult> {
   const failed: string[] = [];
   let sent = 0;
-  const rest: Job[] = [];
-  let stop = false;
-  for (const job of jobs) {
-    if (stop) {
-      rest.push(job);
-      continue;
-    }
+  for (const job of await queue.list()) {
+    if (job.error) continue;
     try {
       if (job.kind === "check-in") await sendCheckIn(job.body);
+      else if (job.kind === "dist-order") await sendDistOrder(job.body);
       else {
         const id = job.visitId ?? (await queue.visitIdOf(job.ref));
-        if (!id) {
-          rest.push(job);
-          continue;
-        }
+        if (!id) throw new Error("Check-in của lượt này chưa gửi được");
         await sendCheckOut(id, job.body);
       }
+      await queue.remove(job);
       sent++;
     } catch (e) {
-      if (isNetworkError(e)) {
-        stop = true;
-        rest.push(job);
-      } else failed.push(`${job.label}: ${(e as Error).message}`);
+      if (isNetworkError(e)) break;
+      const reason = (e as Error).message;
+      await queue.reject(job, reason);
+      failed.push(`${job.label}: ${reason}`);
     }
   }
-  await write(KEY, rest);
-  return { sent, failed, left: rest.length };
+  return { sent, failed, left: (await queue.list()).length };
 }

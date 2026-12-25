@@ -1,6 +1,8 @@
 import { create } from "zustand";
 import { api, ensureTokenId, setSessionExpiredHandler } from "@/services/api";
 import { EP } from "@/services/endpoints";
+import { clearOfflineCopies } from "@/services/offlineCache";
+import { unregisterPush } from "@/services/push";
 import { KEYS, storage } from "@/services/storage";
 import type { AuthUser } from "@/types/crm";
 
@@ -58,12 +60,14 @@ export const useAuth = create<AuthState>((set, get) => ({
   },
 
   logout: async () => {
+    await unregisterPush();
     try {
       await api.post(EP.AUTH.LOGOUT);
     } catch {
       /* vẫn xóa phiên trên máy dù mạng lỗi */
     }
     await clear();
+    await clearOfflineCopies();
     set({ user: null });
   },
 }));

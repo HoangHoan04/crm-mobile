@@ -1,5 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { http } from "@/services/api";
+import { withOfflineCopy } from "@/services/offlineCache";
+import { ymd } from "@/utils/format";
 import { EP } from "@/services/endpoints";
 import type { Msg, Page } from "@/types/crm";
 import { useApiMutation } from "./useApiMutation";
@@ -94,6 +96,8 @@ export interface MyDay {
   stops: Stop[];
   extraVisits: (Visit & { customer?: { name: string } })[];
   openVisit: Visit | null;
+  /** Giờ làm hôm nay; null là ngày nghỉ, không có là công ty chưa khai lịch làm việc. */
+  locationHours?: { start: string; end: string } | null;
   planned: number;
   visited: number;
 }
@@ -101,7 +105,9 @@ export const useMyDay = () =>
   useQuery({
     queryKey: [EP.ROUTE.MY_DAY],
     queryFn: () =>
-      http.get<{ data: MyDay }>(EP.ROUTE.MY_DAY).then((r) => r.data),
+      withOfflineCopy(`my-day.${ymd(new Date())}`, () =>
+        http.get<{ data: MyDay }>(EP.ROUTE.MY_DAY).then((r) => r.data),
+      ),
   });
 
 // ---------- Công nợ, điểm, RFM của khách ----------

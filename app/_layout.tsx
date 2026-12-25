@@ -6,11 +6,31 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 import Toast from "react-native-toast-message";
 import { Loading } from "@/components/ui";
 import { colors } from "@/constants/theme";
+import { usePush } from "@/hooks/notifications";
+import { useOfflineSync } from "@/hooks/offline";
 import { useAuth } from "@/store/auth";
 
 const queryClient = new QueryClient({
-  defaultOptions: { queries: { retry: 1, staleTime: 30_000 } },
+  defaultOptions: {
+    // Mất mạng vẫn chạy truy vấn để lấy được bản lưu trên máy.
+    queries: { retry: 1, staleTime: 30_000, networkMode: "always" },
+    mutations: { networkMode: "always" },
+  },
 });
+
+/** Việc chạy nền của người đã đăng nhập: thông báo đẩy, gửi hàng đợi ngoại tuyến. */
+function Background() {
+  const user = useAuth((s) => s.user);
+  const id = user && !user.mustChangePassword ? user.id : undefined;
+  usePush(id);
+  useOfflineSync(id);
+  // Đổi người dùng thì bỏ dữ liệu còn trong bộ nhớ của người trước.
+  useEffect(() => {
+    if (!id) return;
+    return () => queryClient.clear();
+  }, [id]);
+  return null;
+}
 
 export default function RootLayout() {
   const { ready, user, bootstrap } = useAuth();
@@ -46,6 +66,10 @@ export default function RootLayout() {
             <Stack.Screen
               name="activities"
               options={{ title: "Việc cần làm" }}
+            />
+            <Stack.Screen
+              name="notifications"
+              options={{ title: "Thông báo" }}
             />
             <Stack.Screen name="route" options={{ title: "Tuyến hôm nay" }} />
             <Stack.Screen
@@ -95,6 +119,7 @@ export default function RootLayout() {
             />
           </Stack.Protected>
         </Stack>
+        <Background />
         <Toast />
       </QueryClientProvider>
     </SafeAreaProvider>

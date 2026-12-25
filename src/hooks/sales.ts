@@ -1,5 +1,10 @@
-import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
+import {
+  queryOptions,
+  useInfiniteQuery,
+  useQuery,
+} from "@tanstack/react-query";
 import { http } from "@/services/api";
+import { withOfflineCopy } from "@/services/offlineCache";
 import { EP } from "@/services/endpoints";
 import type {
   DocLineInput,
@@ -13,12 +18,15 @@ import type {
 } from "@/types/crm";
 import { useApiMutation } from "./useApiMutation";
 
-export const useProducts = () =>
-  useQuery({
-    queryKey: [EP.PRODUCT_OPTIONS],
-    queryFn: () => http.get<ProductOption[]>(EP.PRODUCT_OPTIONS),
-    staleTime: 5 * 60_000,
-  });
+export const productQuery = queryOptions({
+  queryKey: [EP.PRODUCT_OPTIONS],
+  queryFn: () =>
+    withOfflineCopy("products", () =>
+      http.get<ProductOption[]>(EP.PRODUCT_OPTIONS),
+    ),
+  staleTime: 5 * 60_000,
+});
+export const useProducts = () => useQuery(productQuery);
 
 export const usePaymentTerms = () =>
   useQuery({

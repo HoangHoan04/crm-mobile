@@ -118,6 +118,15 @@ export function errorMessage(error: unknown): string {
   return e.message || "Có lỗi xảy ra";
 }
 
+export const isNetworkError = (e: unknown) => {
+  const m = (e as Error)?.message ?? "";
+  return (
+    m.startsWith("Không kết nối được máy chủ") ||
+    m.includes("quá lâu") ||
+    m === "Network Error"
+  );
+};
+
 export const http = {
   get: <T>(url: string) => api.get<T>(url).then((r) => r.data),
   post: <T>(url: string, body?: unknown) =>

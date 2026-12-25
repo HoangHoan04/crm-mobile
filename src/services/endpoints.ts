@@ -76,6 +76,14 @@ export const EP = {
     DETAIL: (id: string) => `${A}/distributor-orders/${id}`,
     ACTION: (id: string, a: string) => `${A}/distributor-orders/${id}/${a}`,
   },
+  NOTIFICATION: {
+    DEVICES: `${A}/notifications/devices`,
+    REMOVE_DEVICE: `${A}/notifications/devices/remove`,
+    PAGINATION: `${A}/notifications/pagination`,
+    UNREAD: `${A}/notifications/unread-count`,
+    READ: (id: string) => `${A}/notifications/${id}/read`,
+    READ_ALL: `${A}/notifications/read-all`,
+  },
   // CRM-09..13
   ACTIVITY: {
     PAGINATION: `${A}/activities/pagination`,

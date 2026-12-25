@@ -19,6 +19,7 @@ import {
 import { colors } from "@/constants/theme";
 import { useDistOrderList } from "@/hooks/channel";
 import { useOrderList, useQuotationList } from "@/hooks/sales";
+import { PendingJobs } from "@/components/PendingJobs";
 import { useAuth } from "@/store/auth";
 import { dmy, money } from "@/utils/format";
 
@@ -109,6 +110,9 @@ export default function SalesScreen() {
             />
           }
           onEndReached={() => q.hasNextPage && q.fetchNextPage()}
+          ListHeaderComponent={
+            mode === "dist" ? <PendingJobs kinds={["dist-order"]} /> : null
+          }
           ListEmptyComponent={
             <Empty
               text={

@@ -25,11 +25,12 @@ import {
   Text,
 } from "@/components/ui";
 import { PHOTO_CATEGORY } from "@/constants/enums";
+import { PendingJobs } from "@/components/PendingJobs";
 import { colors } from "@/constants/theme";
-import { type Stop, useMyDay } from "@/hooks/field";
+import { type MyDay, type Stop, useMyDay } from "@/hooks/field";
+import { usePendingJobs, useSyncQueue } from "@/hooks/offline";
 import { EP } from "@/services/endpoints";
 import {
-  flushQueue,
   isNetworkError,
   type LocalPhoto,
   newRef,
@@ -53,11 +54,22 @@ async function currentPosition(): Promise<{ lat: number; lng: number } | null> {
   }
 }
 
+const hhmm = (v: string) => dmyhm(v).slice(-5);
+
+/** Chỉ lấy vị trí trong giờ làm (QT-44). Công ty chưa khai lịch làm việc thì không giới hạn. */
+const inWorkHours = (h: MyDay["locationHours"]) =>
+  h === undefined ||
+  (h !== null &&
+    Date.now() >= new Date(h.start).getTime() &&
+    Date.now() <= new Date(h.end).getTime());
+
 export default function RouteScreen() {
   const day = useMyDay();
   const qc = useQueryClient();
   const [busy, setBusy] = useState<string | null>(null);
-  const [pending, setPending] = useState(0);
+  const jobs = usePendingJobs((s) => s.jobs);
+  const reloadJobs = usePendingJobs((s) => s.reload);
+  const sync = useSyncQueue();
   const [out, setOut] = useState<{
     visitId?: string;
     ref: string;
@@ -68,24 +80,6 @@ export default function RouteScreen() {
   const [competitorNote, setCompetitorNote] = useState("");
   const [photos, setPhotos] = useState<LocalPhoto[]>([]);
   const [cat, setCat] = useState("shelf");
-  const [openRef, setOpenRef] = useState<{
-    ref: string;
-    name: string;
-    customerId: string;
-  } | null>(null);
-
-  const sync = useCallback(async () => {
-    const r = await flushQueue();
-    setPending(r.left);
-    if (r.sent)
-      Toast.show({ type: "success", text1: `Đã đồng bộ ${r.sent} thao tác` });
-    r.failed.forEach((f) =>
-      Toast.show({ type: "error", text1: "Không đồng bộ được", text2: f }),
-    );
-    if (r.sent || r.failed.length)
-      void qc.invalidateQueries({ queryKey: [EP.ROUTE.MY_DAY] });
-  }, [qc]);
-
   useFocusEffect(
     useCallback(() => {
       void sync();
@@ -93,11 +87,34 @@ export default function RouteScreen() {
   );
 
   const d = day.data;
-  const open = d?.openVisit;
+  const mayLocate = inWorkHours(d?.locationHours);
+  // Lượt ghé còn trên máy: đọc từ hàng đợi nên tắt mở lại app vẫn thấy.
+  const closedRefs = jobs.filter((j) => j.kind === "check-out");
+  const isClosed = (ref: string, visitId?: string) =>
+    closedRefs.some(
+      (j) =>
+        j.ref === ref ||
+        (j.kind === "check-out" && !!visitId && j.visitId === visitId),
+    );
+  const localIns = jobs.filter((j) => j.kind === "check-in" && !j.error);
+  const openRef = localIns.find((j) => !isClosed(j.ref));
+  const localCustomers = new Set(
+    localIns.map((j) => (j.body as { customerId: string }).customerId),
+  );
+  // Đã check-out trên máy nhưng máy chủ chưa biết thì coi như đã xong.
+  const open =
+    d?.openVisit && !isClosed("", d.openVisit.id) ? d.openVisit : null;
+  const openCustomerId = openRef
+    ? (openRef.body as { customerId: string }).customerId
+    : open?.customerId;
+  const openName =
+    d?.stops.find((s) => s.customerId === openCustomerId)?.customerName ??
+    d?.extraVisits.find((v) => v.id === open?.id)?.customer?.name ??
+    "điểm bán";
 
   const checkIn = async (s: Stop) => {
     setBusy(s.customerId);
-    const pos = await currentPosition();
+    const pos = mayLocate ? await currentPosition() : null;
     const ref = newRef();
     const body = {
       customerId: s.customerId,
@@ -122,7 +139,7 @@ export default function RouteScreen() {
             ? `Cách điểm bán ${r.data.distanceMeters} m`
             : undefined,
       });
-      if (!pos)
+      if (!pos && mayLocate)
         Toast.show({
           type: "info",
           text1: "Không lấy được vị trí",
@@ -138,8 +155,7 @@ export default function RouteScreen() {
           label: `Check-in ${s.customerName}`,
           at: body.deviceAt,
         });
-        setOpenRef({ ref, name: s.customerName, customerId: s.customerId });
-        setPending((n) => n + 1);
+        await reloadJobs();
         Toast.show({
           type: "info",
           text1: "Mất mạng: đã lưu check-in trên máy",
@@ -213,19 +229,18 @@ export default function RouteScreen() {
       }
       await queue.add({
         kind: "check-out",
-        ref: out.ref,
+        ref: out.ref || newRef(),
         visitId: out.visitId,
         body,
         label: `Check-out ${out.name}`,
         at: body.deviceAt,
       });
-      setPending((n) => n + 1);
+      await reloadJobs();
       Toast.show({
         type: "info",
         text1: "Mất mạng: đã lưu check-out trên máy",
       });
     }
-    setOpenRef(null);
     setOut(null);
     setNote("");
     setStockNote("");
@@ -255,44 +270,18 @@ export default function RouteScreen() {
             Đã ghé {d?.visited ?? 0}/{d?.planned ?? 0} điểm theo lịch
           </Text>
           <Text variant="small">
-            Chỉ lấy vị trí khi bạn bấm check-in, trong giờ làm việc.
+            {d?.locationHours === null
+              ? "Hôm nay là ngày nghỉ: check-in không lấy vị trí."
+              : d?.locationHours
+                ? `Chỉ lấy vị trí khi bạn bấm check-in, từ ${hhmm(d.locationHours.start)} đến ${hhmm(d.locationHours.end)}.${mayLocate ? "" : " Đang ngoài giờ nên không lấy vị trí."}`
+                : "Chỉ lấy vị trí khi bạn bấm check-in."}
           </Text>
         </View>
       </Card>
-      {pending > 0 && (
-        <Card
-          style={{
-            backgroundColor: colors.warningSoft,
-            flexDirection: "row",
-            alignItems: "center",
-            gap: 8,
-          }}
-        >
-          <Ionicons
-            name="cloud-offline-outline"
-            size={20}
-            color={colors.warning}
-          />
-          <Text style={{ flex: 1 }}>
-            {pending} thao tác chờ gửi khi có mạng
-          </Text>
-          <Button
-            small
-            kind="outline"
-            title="Gửi lại"
-            onPress={() => void sync()}
-          />
-        </Card>
-      )}
+      <PendingJobs kinds={["check-in", "check-out"]} />
       {(open || openRef) && (
         <Card style={{ backgroundColor: colors.infoSoft, gap: 6 }}>
-          <Text style={{ fontWeight: "700" }}>
-            Đang ở:{" "}
-            {openRef?.name ??
-              d?.stops.find((s) => s.customerId === open?.customerId)
-                ?.customerName ??
-              d?.extraVisits.find((v) => v.id === open?.id)?.customer?.name}
-          </Text>
+          <Text style={{ fontWeight: "700" }}>Đang ở: {openName}</Text>
           {open && (
             <Text variant="small">
               Check-in {dmyhm(open.checkInAt)}
@@ -307,9 +296,9 @@ export default function RouteScreen() {
               title="Check-out"
               onPress={() =>
                 setOut({
-                  visitId: open?.id,
+                  visitId: openRef ? undefined : open?.id,
                   ref: openRef?.ref ?? "",
-                  name: openRef?.name ?? "điểm bán",
+                  name: openName,
                 })
               }
             />
@@ -320,7 +309,7 @@ export default function RouteScreen() {
               onPress={() =>
                 router.push({
                   pathname: "/dist-order/new",
-                  params: { outletId: openRef?.customerId ?? open?.customerId },
+                  params: { outletId: openCustomerId },
                 })
               }
             />
@@ -342,6 +331,8 @@ export default function RouteScreen() {
                   text={s.visit.checkOutAt ? "Đã ghé" : "Đang ở"}
                   tone={s.visit.abnormal ? "warning" : "success"}
                 />
+              ) : localCustomers.has(s.customerId) ? (
+                <Badge text="Chờ gửi" tone="warning" />
               ) : (
                 <Badge text="Chưa ghé" tone="muted" />
               )}
@@ -356,7 +347,7 @@ export default function RouteScreen() {
               </Text>
             )}
             <View style={{ flexDirection: "row", gap: 8 }}>
-              {!s.visit && (
+              {!s.visit && !localCustomers.has(s.customerId) && (
                 <Button
                   small
                   flex
