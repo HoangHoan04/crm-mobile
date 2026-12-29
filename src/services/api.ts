@@ -4,7 +4,7 @@ import { EP } from "./endpoints";
 import { KEYS, storage } from "./storage";
 
 /**
- * Client gọi crm-api. Giống api.service của picksport-admin:
+ * Client gọi thoho-crm-api. Giống api.service của picksport-admin:
  * gắn Bearer + tokenid, gặp 401 thì refresh một lần rồi gọi lại, refresh hỏng thì đăng xuất.
  */
 export const api = axios.create({

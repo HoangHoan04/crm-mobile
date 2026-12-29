@@ -1,7 +1,7 @@
 {
   "expo": {
-    "name": "CRM",
-    "slug": "crm-mobile",
+    "name": "THOHO CRM",
+    "slug": "thoho-crm-mobile",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -12,9 +12,8 @@
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
+        "backgroundColor": "#B01E68",
         "foregroundImage": "./assets/android-icon-foreground.png",
-        "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
@@ -31,14 +30,14 @@
       [
         "expo-location",
         {
-          "locationWhenInUsePermission": "CRM dùng vị trí khi bạn check-in tại điểm bán, chỉ trong giờ làm việc."
+          "locationWhenInUsePermission": "THOHO CRM dùng vị trí khi bạn check-in tại điểm bán, chỉ trong giờ làm việc."
         }
       ],
       [
         "expo-image-picker",
         {
-          "cameraPermission": "CRM dùng máy ảnh để chụp kệ hàng, trưng bày tại điểm bán.",
-          "photosPermission": "CRM cần chọn ảnh để đính kèm vào lượt viếng thăm.",
+          "cameraPermission": "THOHO CRM dùng máy ảnh để chụp kệ hàng, trưng bày tại điểm bán.",
+          "photosPermission": "THOHO CRM cần chọn ảnh để đính kèm vào lượt viếng thăm.",
           "microphonePermission": false
         }
       ],

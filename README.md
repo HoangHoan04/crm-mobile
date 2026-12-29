@@ -1,11 +1,16 @@
-# CRM Mobile
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset=".github/assets/logo-dark.svg">
+  <img src=".github/assets/logo.svg" alt="THOHO CRM" height="72">
+</picture>
 
-Ứng dụng di động của phân hệ **CRM** trong bộ ERP, dành cho nhân viên kinh doanh đi thị trường. Nhân viên chăm tiềm năng và cơ hội, lập báo giá, đi tuyến, check-in, lấy đơn cho nhà phân phối ngay trên điện thoại, kể cả khi mất mạng ở một số bước.
+# THOHO CRM Mobile
+
+Ứng dụng di động của phân hệ **CRM** trong bộ THOHO ERP, dành cho nhân viên kinh doanh đi thị trường. Nhân viên chăm tiềm năng và cơ hội, lập báo giá, đi tuyến, check-in, lấy đơn cho nhà phân phối ngay trên điện thoại, kể cả khi mất mạng ở một số bước.
 
 Viết bằng Expo SDK 57, React Native 0.86, Expo Router, TanStack Query, Zustand, React Hook Form và Zod.
 
-- Máy chủ: [crm-api](https://github.com/HoangHoan04/crm-api)
-- Trang quản trị cho văn phòng: [crm-admin](https://github.com/HoangHoan04/crm-admin)
+- Máy chủ: [thoho-crm-api](https://github.com/HoangHoan04/crm-api)
+- Trang quản trị cho văn phòng: [thoho-crm-admin](https://github.com/HoangHoan04/crm-admin)
 
 ## Màn hình
 
@@ -38,10 +43,10 @@ Check-in, check-out kèm ảnh và đơn điểm bán được lưu trên máy, 
 
 ## Chạy trên máy
 
-Cần Node.js và `crm-api` đang chạy.
+Cần Node.js và `thoho-crm-api` đang chạy.
 
 ```bash
-cp .env.example .env     # EXPO_PUBLIC_API_URL = IP LAN của máy chạy crm-api, ví dụ http://192.168.1.10:4041
+cp .env.example .env     # EXPO_PUBLIC_API_URL = IP LAN của máy chạy thoho-crm-api, ví dụ http://192.168.1.10:4041
 npm install --legacy-peer-deps
 npx expo start           # quét QR bằng Expo Go, hoặc nhấn a / i / w
 ```
@@ -76,10 +81,10 @@ src/
 └── types/                   # kiểu dữ liệu
 ```
 
-Ứng dụng gọi cùng API với crm-admin (`/api/admin/...`), gửi thêm header `x-client: mobile` để phiên trên điện thoại tách với phiên trên web.
+Ứng dụng gọi cùng API với thoho-crm-admin (`/api/admin/...`), gửi thêm header `x-client: mobile` để phiên trên điện thoại tách với phiên trên web.
 
-## Các phân hệ khác trong bộ ERP
+## Các phân hệ khác trong bộ THOHO ERP
 
-- Core Platform: [coreplatform-api](https://github.com/HoangHoan04/coreplatform-api), [coreplatform-admin](https://github.com/HoangHoan04/coreplatform-admin)
-- HRM: [hrm-api](https://github.com/HoangHoan04/hrm-api), [hrm-admin](https://github.com/HoangHoan04/hrm-admin), [hrm-mobile](https://github.com/HoangHoan04/hrm-mobile)
-- WMS: [wms-api](https://github.com/HoangHoan04/wms-api), [wms-admin](https://github.com/HoangHoan04/wms-admin)
+- Core Platform: [thoho-core-api](https://github.com/HoangHoan04/coreplatform-api), [thoho-core-admin](https://github.com/HoangHoan04/coreplatform-admin)
+- HRM: [thoho-hrm-api](https://github.com/HoangHoan04/hrm-api), [thoho-hrm-admin](https://github.com/HoangHoan04/hrm-admin), [thoho-hrm-mobile](https://github.com/HoangHoan04/hrm-mobile)
+- WMS: [thoho-wms-api](https://github.com/HoangHoan04/wms-api), [thoho-wms-admin](https://github.com/HoangHoan04/wms-admin)
