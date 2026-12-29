@@ -1,4 +1,4 @@
-import Ionicons from "@expo/vector-icons/Ionicons";
+import { Image } from "expo-image";
 import { useState } from "react";
 import { KeyboardAvoidingView, Platform, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -37,19 +37,11 @@ export default function LoginScreen() {
         style={{ flex: 1, justifyContent: "center", padding: 24, gap: 24 }}
       >
         <View style={{ alignItems: "center", gap: 12 }}>
-          <View
-            style={{
-              width: 64,
-              height: 64,
-              borderRadius: 18,
-              backgroundColor: colors.primary,
-              alignItems: "center",
-              justifyContent: "center",
-            }}
-          >
-            <Ionicons name="people" size={32} color="#fff" />
-          </View>
-          <Text variant="title">CRM bán hàng</Text>
+          <Image
+            source={require("../assets/icon.png")}
+            style={{ width: 72, height: 72, borderRadius: 16 }}
+          />
+          <Text variant="title">THOHO CRM</Text>
           <Text variant="muted">Đăng nhập bằng tài khoản nhân viên</Text>
         </View>
         <View style={{ gap: 14 }}>

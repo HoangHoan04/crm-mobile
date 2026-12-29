@@ -40,7 +40,7 @@ export const CUSTOMER_TYPE = e([
 export const label = (items: Record<string, EnumItem>, code?: string | null) =>
   (code && items[code]?.name) || code || "—";
 
-/** Các bước chuyển trạng thái tiềm năng hợp lệ — khớp lead.rules.ts bên crm-api. */
+/** Các bước chuyển trạng thái tiềm năng hợp lệ — khớp lead.rules.ts bên thoho-crm-api. */
 export const LEAD_TRANSITIONS: Record<string, string[]> = {
   new: ["contacted", "qualified", "nurturing", "disqualified", "converted"],
   contacted: ["qualified", "nurturing", "disqualified", "converted"],

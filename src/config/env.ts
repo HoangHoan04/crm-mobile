@@ -1,4 +1,4 @@
-/** Địa chỉ crm-api. Đặt EXPO_PUBLIC_API_URL trong .env (xem .env.example). */
+/** Địa chỉ thoho-crm-api. Đặt EXPO_PUBLIC_API_URL trong .env (xem .env.example). */
 export const API_URL = (
   process.env.EXPO_PUBLIC_API_URL || "http://localhost:4041"
 ).replace(/\/$/, "");
