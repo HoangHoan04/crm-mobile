@@ -86,6 +86,8 @@ export interface Stop {
   customerName: string;
   address?: string;
   phone?: string;
+  openFrom?: string | null;
+  openTo?: string | null;
   latitude?: number;
   longitude?: number;
   radiusMeters: number;
