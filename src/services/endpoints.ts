@@ -30,6 +30,7 @@ export const EP = {
     DISQUALIFY: (id: string) => `${A}/leads/${id}/disqualify`,
     CONVERT: (id: string) => `${A}/leads/${id}/convert`,
   },
+  AI: { STATUS: `${A}/ai/status`, CARD: `${A}/ai/business-card` },
   OPPORTUNITY: {
     ROOT: `${A}/opportunities`,
     PAGINATION: `${A}/opportunities/pagination`,

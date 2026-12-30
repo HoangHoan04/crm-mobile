@@ -3,6 +3,7 @@ import { router } from "expo-router";
 import { Controller, useForm } from "react-hook-form";
 import { ScrollView } from "react-native";
 import { z } from "zod";
+import { CardScan } from "@/components/CardScan";
 import { DuplicateNotice } from "@/components/DuplicateNotice";
 import { Button, Field, Select } from "@/components/ui";
 import { LEAD_RATING } from "@/constants/enums";
@@ -30,10 +31,11 @@ type FormValues = z.infer<typeof schema>;
 
 export default function NewLeadScreen() {
   const sources = useLeadSources();
-  const { control, handleSubmit, watch, formState } = useForm<FormValues>({
-    resolver: zodResolver(schema),
-    defaultValues: {},
-  });
+  const { control, handleSubmit, watch, formState, setValue, getValues } =
+    useForm<FormValues>({
+      resolver: zodResolver(schema),
+      defaultValues: {},
+    });
   const dup = useCheckDuplicate(watch("phone"), watch("email"));
   const create = useCreateLead((id) => router.replace(`/lead/${id}`));
 
@@ -66,6 +68,24 @@ export default function NewLeadScreen() {
       contentContainerStyle={{ padding: 16, gap: 14 }}
       keyboardShouldPersistTaps="handled"
     >
+      <CardScan
+        onRead={(card) => {
+          for (const k of [
+            "fullName",
+            "companyName",
+            "jobTitle",
+            "phone",
+            "email",
+          ] as const)
+            if (card.fields[k])
+              setValue(k, card.fields[k], { shouldValidate: true });
+          const more = [card.fields.address, card.fields.website]
+            .filter(Boolean)
+            .join(", ");
+          if (more && !getValues("need"))
+            setValue("need", `Danh thiếp: ${more}`);
+        }}
+      />
       <DuplicateNotice items={dup.data} />
       {text("fullName", "Họ tên *")}
       {text("companyName", "Công ty")}

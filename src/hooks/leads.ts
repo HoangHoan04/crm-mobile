@@ -44,6 +44,18 @@ export const useLead = (id?: string) =>
     enabled: Boolean(id),
   });
 
+/** Quản trị đã bật đọc danh thiếp chưa. */
+export const useCardEnabled = () =>
+  useQuery({
+    queryKey: [EP.AI.STATUS],
+    queryFn: () =>
+      http
+        .get<Msg<{ card: boolean }>>(EP.AI.STATUS)
+        .then((r) => Boolean(r.data?.card)),
+    staleTime: 10 * 60_000,
+    retry: false,
+  }).data === true;
+
 export const useCheckDuplicate = (phone?: string, email?: string) => {
   const enabled = Boolean(
     (phone && phone.replace(/\D/g, "").length >= 9) ||

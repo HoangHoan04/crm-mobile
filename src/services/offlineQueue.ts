@@ -105,8 +105,7 @@ export const queue = {
   },
 };
 
-/** Tải một ảnh lên máy chủ, trả về đường dẫn. */
-export async function uploadPhoto(p: LocalPhoto): Promise<string> {
+async function photoForm(p: LocalPhoto) {
   const fd = new FormData();
   const name = p.name ?? `anh-${Date.now()}.jpg`;
   if (Platform.OS === "web") {
@@ -119,10 +118,36 @@ export async function uploadPhoto(p: LocalPhoto): Promise<string> {
       type: p.mimeType ?? "image/jpeg",
     } as unknown as Blob);
   }
+  return fd;
+}
+
+/** Tải một ảnh lên máy chủ, trả về đường dẫn. */
+export async function uploadPhoto(p: LocalPhoto): Promise<string> {
+  const fd = await photoForm(p);
   const res = await api.post<{ data: { url: string } }>(EP.ROUTE.UPLOAD, fd, {
     headers: { "Content-Type": "multipart/form-data" },
   });
   return res.data.data.url;
+}
+
+export interface CardResult {
+  fields: Record<
+    "fullName" | "companyName" | "jobTitle" | "phone" | "email",
+    string
+  > &
+    Record<string, string>;
+  /** Trường chữ mờ, cần xem lại. */
+  unsure: string[];
+}
+
+/** Gửi ảnh danh thiếp để đọc; ảnh không được lưu lại (K-20). */
+export async function readBusinessCard(p: LocalPhoto): Promise<CardResult> {
+  const res = await api.post<{ data: CardResult }>(
+    EP.AI.CARD,
+    await photoForm(p),
+    { headers: { "Content-Type": "multipart/form-data" }, timeout: 130_000 },
+  );
+  return res.data.data;
 }
 
 export async function sendCheckIn(body: Record<string, unknown>) {
