@@ -36,8 +36,8 @@
       [
         "expo-image-picker",
         {
-          "cameraPermission": "THOHO CRM dùng máy ảnh để chụp kệ hàng, trưng bày tại điểm bán.",
-          "photosPermission": "THOHO CRM cần chọn ảnh để đính kèm vào lượt viếng thăm.",
+          "cameraPermission": "THOHO CRM dùng máy ảnh để chụp kệ hàng, trưng bày tại điểm bán và chụp danh thiếp.",
+          "photosPermission": "THOHO CRM cần chọn ảnh để đính kèm vào lượt viếng thăm hoặc đọc danh thiếp.",
           "microphonePermission": false
         }
       ],

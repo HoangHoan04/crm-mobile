@@ -340,6 +340,9 @@ export default function RouteScreen() {
             <Text variant="small">
               {s.routeName}
               {s.address ? ` · ${s.address}` : ""}
+              {s.openFrom || s.openTo
+                ? ` · Mở cửa ${s.openFrom || "…"} đến ${s.openTo || "…"}`
+                : ""}
             </Text>
             {s.visit?.abnormal && (
               <Text variant="small" style={{ color: colors.warning }}>
